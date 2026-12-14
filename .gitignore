@@ -3,3 +3,9 @@ __pycache__/
 venv/
 .venv/
 *.log
+
+# Compilación del .exe
+.venv-build/
+build/
+dist/
+empaquetado/version_info.txt

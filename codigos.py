@@ -26,6 +26,8 @@ from email.policy import default as default_policy
 from pathlib import Path
 
 APP = "CodigosVerificacion"
+VERSION = "1.3.0"
+CONGELADA = getattr(sys, "frozen", False)  # True cuando se ejecuta como .exe
 DATA_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / APP
 CONFIG_FILE = DATA_DIR / "config.json"
 LOG_FILE = DATA_DIR / "registro.log"
@@ -189,6 +191,29 @@ def copiar_al_portapapeles(texto):
 
 def mensaje(texto, titulo="Códigos de verificación"):
     ctypes.windll.user32.MessageBoxW(0, texto, titulo, 0x40)
+
+
+def comando_propio(*args):
+    """Orden para volver a lanzar esta misma app (como .exe o como script)."""
+    if CONGELADA:
+        return [sys.executable, *args]
+    return [sys.executable, os.path.abspath(__file__), *args]
+
+
+def borrar_datos():
+    """Lo usa el desinstalador: borra la contraseña guardada y la carpeta de datos."""
+    import shutil
+
+    try:
+        import keyring
+
+        email_guardado = json.loads(CONFIG_FILE.read_text(encoding="utf-8")).get("email")
+        if email_guardado:
+            keyring.delete_password(APP, email_guardado)
+    except Exception:
+        pass
+    logging.shutdown()
+    shutil.rmtree(DATA_DIR, ignore_errors=True)
 
 
 def instancia_unica(esperar):
@@ -500,7 +525,7 @@ class App:
             keyring.delete_password(APP, self.usuario)
         except Exception:
             pass
-        subprocess.Popen([sys.executable, os.path.abspath(__file__), "--reiniciar"])
+        subprocess.Popen(comando_propio("--reiniciar"))
         self.salir()
 
     def salir(self):
@@ -512,6 +537,12 @@ class App:
 
 # --------------------------------------------------------------------------
 def main():
+    if "--borrar-datos" in sys.argv:
+        borrar_datos()
+        return
+    if "--version" in sys.argv:
+        mensaje(f"Códigos de verificación {VERSION}")
+        return
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         filename=LOG_FILE, level=logging.INFO, encoding="utf-8",
@@ -540,7 +571,7 @@ def main():
         cfg["email"] = usuario
         guardar_config(cfg)
 
-    log.info("Arrancando")
+    log.info("Arrancando (versión %s%s)", VERSION, ", .exe" if CONGELADA else "")
     App(cfg, usuario, password).iniciar()
     log.info("Cerrado")
 

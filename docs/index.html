@@ -29,11 +29,11 @@
   "description": "Windows tray app that automatically copies email verification codes (OTP) to the clipboard and shows Google Authenticator TOTP codes on the PC.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows",
-  "softwareVersion": "1.2.0",
+  "softwareVersion": "1.3.0",
   "license": "https://opensource.org/licenses/MIT",
   "isAccessibleForFree": true,
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "downloadUrl": "https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip",
+  "downloadUrl": "https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe",
   "codeRepository": "https://github.com/Martin-Quintana/email-otp-clipboard",
   "screenshot": "https://martin-quintana.github.io/email-otp-clipboard/selector.png",
   "author": {"@type": "Person", "name": "Martin-Quintana", "url": "https://github.com/Martin-Quintana"}
@@ -121,7 +121,7 @@
       <h1>Email verification codes, auto-copied on Windows</h1>
       <p class="lead">A free tray app that does what iPhone does: when an email with a code arrives, the code is already on your clipboard. Plus your <b>Google Authenticator codes on your PC</b>, one shortcut away.</p>
       <div class="btns">
-        <a class="btn primary" href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip">⬇ Download for Windows</a>
+        <a class="btn primary" href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe">⬇ Download for Windows</a>
         <a class="btn ghost" href="https://github.com/Martin-Quintana/email-otp-clipboard">View on GitHub</a>
       </div>
       <div class="chips"><span>Free</span><span>Open source (MIT)</span><span>No servers in between</span><span>Light &amp; dark</span></div>
@@ -146,8 +146,7 @@
   <section>
     <h2>Install in a minute</h2>
     <ol class="steps">
-      <li><strong>Download the ZIP</strong> and unzip it.</li>
-      <li><strong>Double-click <code>instalar.bat</code>.</strong> It installs Python if you don't have it. If Windows warns that the file comes from the Internet, click <i>More info → Run anyway</i>.</li>
+      <li><strong>Download and run the installer.</strong> No Python or admin rights needed. It isn't digitally signed yet, so if Windows shows <i>"Windows protected your PC"</i>, click <i>More info → Run anyway</i>.</li>
       <li><strong>Connect your Gmail</strong> with a Google <a href="https://myaccount.google.com/apppasswords">app password</a> (requires 2-Step Verification).</li>
       <li><strong>Optional:</strong> import your Google Authenticator accounts from the tray icon → <i>Códigos 2FA</i>.</li>
     </ol>
@@ -170,7 +169,7 @@
 </main>
 
 <footer>
-  <div class="wrap">Free and open source under the MIT license · <a href="https://github.com/Martin-Quintana/email-otp-clipboard">Source code on GitHub</a> · <a href="es.html" hreflang="es">Español</a></div>
+  <div class="wrap">Free and open source under the MIT license · <a href="privacy.html">Privacy</a> · <a href="https://github.com/Martin-Quintana/email-otp-clipboard">Source code on GitHub</a> · <a href="es.html" hreflang="es">Español</a></div>
 </footer>
 </body>
 </html>

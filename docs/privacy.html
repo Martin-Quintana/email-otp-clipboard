@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy – OTP to Clipboard</title>
+<meta name="description" content="Privacy policy of OTP to Clipboard (Códigos de verificación): no data is collected; everything stays on your PC.">
+<link rel="canonical" href="https://martin-quintana.github.io/email-otp-clipboard/privacy.html">
+<style>
+  :root { --bg: #fafafa; --text: #111827; --muted: #4b5563; --accent: #2563eb; --border: #e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111214; --text: #f3f4f6; --muted: #c2c7d0; --accent: #60a5fa; --border: #2a2d33; } }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.65 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font: 600 34px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 6px; }
+  h2 { margin: 36px 0 8px; font-size: 22px; }
+  p, li { color: var(--muted); }
+  a { color: var(--accent); }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
+  .fecha { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← OTP to Clipboard</a> · <a href="#es">Español</a></p>
+
+  <h1>Privacy policy</h1>
+  <p class="fecha">Last updated: December 14, 2026</p>
+  <p><b>OTP to Clipboard does not collect, send or sell any personal data.</b> It has no servers, no analytics, no ads and no telemetry.</p>
+  <h2>What the app accesses and where it stays</h2>
+  <ul>
+    <li><b>Your email:</b> the app connects directly from your PC to your email provider (for example Gmail) over an encrypted IMAP connection to look for verification codes in new messages. It never marks messages as read, deletes or moves them, and message contents are not stored or sent anywhere.</li>
+    <li><b>Your app password:</b> stored only in the Windows Credential Manager on your PC.</li>
+    <li><b>2FA keys:</b> stored only on your PC, encrypted with Windows DPAPI and tied to your Windows user.</li>
+    <li><b>Settings and log:</b> a configuration file and a local activity log in <code>%APPDATA%\CodigosVerificacion</code>. The log records events such as "code copied" with the service name, not the codes themselves.</li>
+    <li><b>Camera and screen:</b> used only when you choose to scan a QR code to import accounts. Images are processed in memory and are not saved.</li>
+  </ul>
+  <h2>Third parties</h2>
+  <p>The only connection the app makes is to the email server you configure. Your email provider's own privacy policy applies to that connection.</p>
+  <h2>Deleting your data</h2>
+  <p>Uninstall the app from <i>Settings → Apps</i> and choose to delete your data, or delete <code>%APPDATA%\CodigosVerificacion</code>. You can revoke the app password at any time in your Google account.</p>
+  <h2>Contact</h2>
+  <p>Questions: open an issue at <a href="https://github.com/Martin-Quintana/email-otp-clipboard/issues">github.com/Martin-Quintana/email-otp-clipboard/issues</a>.</p>
+
+  <hr>
+
+  <h1 id="es" lang="es">Política de privacidad</h1>
+  <div lang="es">
+  <p class="fecha">Última actualización: 14 de diciembre de 2026</p>
+  <p><b>OTP to Clipboard (Códigos de verificación) no recopila, envía ni vende ningún dato personal.</b> No tiene servidores, analíticas, anuncios ni telemetría.</p>
+  <h2>A qué accede la app y dónde se queda</h2>
+  <ul>
+    <li><b>Tu correo:</b> la app se conecta directamente desde tu PC a tu proveedor de correo (por ejemplo Gmail) por IMAP cifrado para buscar códigos de verificación en los mensajes nuevos. Nunca los marca como leídos, los borra ni los mueve, y su contenido no se guarda ni se envía a ningún sitio.</li>
+    <li><b>Tu contraseña de aplicación:</b> se guarda solo en el Administrador de credenciales de Windows de tu PC.</li>
+    <li><b>Claves 2FA:</b> se guardan solo en tu PC, cifradas con DPAPI de Windows y ligadas a tu usuario.</li>
+    <li><b>Configuración y registro:</b> un archivo de configuración y un registro de actividad local en <code>%APPDATA%\CodigosVerificacion</code>. El registro anota sucesos como «código copiado» con el nombre del servicio, no los códigos.</li>
+    <li><b>Cámara y pantalla:</b> solo se usan cuando eliges escanear un QR para importar cuentas. Las imágenes se procesan en memoria y no se guardan.</li>
+  </ul>
+  <h2>Terceros</h2>
+  <p>La única conexión que hace la app es con el servidor de correo que configures. A esa conexión se aplica la política de privacidad de tu proveedor de correo.</p>
+  <h2>Borrar tus datos</h2>
+  <p>Desinstala la app desde <i>Configuración → Aplicaciones</i> y elige borrar tus datos, o borra <code>%APPDATA%\CodigosVerificacion</code>. Puedes revocar la contraseña de aplicación cuando quieras en tu cuenta de Google.</p>
+  <h2>Contacto</h2>
+  <p>Dudas: abre un issue en <a href="https://github.com/Martin-Quintana/email-otp-clipboard/issues">github.com/Martin-Quintana/email-otp-clipboard/issues</a>.</p>
+  </div>
+</main>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip"><img alt="Descargar" src="https://img.shields.io/badge/descargar-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe"><img alt="Descargar" src="https://img.shields.io/badge/descargar-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="https://github.com/Martin-Quintana/email-otp-clipboard/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Martin-Quintana/email-otp-clipboard/tests.yml?style=for-the-badge&label=tests"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge&logo=python&logoColor=white">
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-16a34a?style=for-the-badge">
@@ -37,14 +37,18 @@ El iPhone y el Mac lo hacen solos: llega un código y te lo ofrecen para rellena
 
 ## 📥 Instalación
 
-1. **[Descarga el ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip)** y descomprímelo.
-2. Haz **doble clic en `instalar.bat`**.
-   - Si no tienes Python, lo instala él solo.
-   - Si Windows te avisa de que el archivo viene de Internet, pulsa *Más información → Ejecutar de todas formas*.
-3. Se abrirá una ventana para **conectar tu Gmail** (mira abajo cómo conseguir la contraseña de aplicación).
-4. ¡Listo! Verás un icono azul con tres puntos junto al reloj.
+1. **[Descarga el instalador](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe)** (`OTP-to-Clipboard-Setup.exe`) y ábrelo. No necesitas Python ni permisos de administrador.
+   - Como el instalador aún no está firmado digitalmente, Windows puede mostrar *«Windows protegió su PC»*: pulsa **Más información → Ejecutar de todas formas**.
+2. Se abrirá una ventana para **conectar tu Gmail** (mira abajo cómo conseguir la contraseña de aplicación).
+3. ¡Listo! Verás un icono azul con tres puntos junto al reloj. La encontrarás en el menú Inicio como *Códigos de verificación*.
 
-Después de instalar ya puedes borrar el ZIP y la carpeta descomprimida.
+Para actualizar, descarga e instala la versión nueva encima: se conservan tu configuración y tus cuentas.
+
+<details>
+<summary>Otra forma: instalar desde el código (con Python)</summary>
+
+[Descarga el ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip), descomprímelo y haz doble clic en `instalar.bat`. Si no tienes Python, lo instala él solo.
+</details>
 
 ### 🔑 La contraseña de aplicación de Google
 
@@ -140,7 +144,7 @@ Cambiando `servidor_imap` debería funcionar con otros proveedores que permitan 
 - Comprueba que el icono está junto al reloj (puede estar escondido en la flecha <kbd>^</kbd>).
 - Pasa el ratón por encima del icono: debe decir *Vigilando*. Si dice *Contraseña rechazada*, usa **Cambiar cuenta…** y crea una contraseña de aplicación nueva.
 - Si el correo cae en **Spam**, no se lee (solo se vigila la bandeja de entrada).
-- Revisa que las notificaciones de Python no estén silenciadas en *Configuración → Sistema → Notificaciones*.
+- Revisa que las notificaciones de la app no estén silenciadas en *Configuración → Sistema → Notificaciones*.
 - Si un correo concreto no se detecta, [abre un issue](https://github.com/Martin-Quintana/email-otp-clipboard/issues) con el texto del correo (¡cambia el código y tus datos!).
 </details>
 
@@ -176,13 +180,14 @@ Esta app es solo para el correo. Para los SMS en un móvil Android, la app **Enl
 
 ## 🗑️ Desinstalar
 
-Ejecuta en PowerShell:
+Ve a *Configuración → Aplicaciones → Aplicaciones instaladas*, busca **OTP to Clipboard** y pulsa **Desinstalar**. Te preguntará si quieres borrar también la contraseña guardada, tus cuentas 2FA del PC (las del móvil no se tocan) y la configuración.
+
+Si la instalaste con el ZIP (versión de Python), ejecuta en su lugar en PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\CodigosVerificacion\desinstalar.ps1"
 ```
-
-Cierra el programa y borra la contraseña guardada, las claves 2FA del PC (las del móvil no se tocan), los accesos directos y la configuración. Python se queda instalado. Después, revoca la contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+ Después, revoca la contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 
 ## 👩‍💻 Para desarrolladores
 
@@ -191,7 +196,12 @@ pip install -r requirements.txt
 python codigos.py                 # arranca la app
 python tests/test_extraccion.py   # pruebas de la detección de códigos
 python tests/test_autenticador.py # pruebas de 2FA (vectores del RFC 6238, importación, cifrado, QR)
+
+# Crear el .exe y el instalador (necesita Inno Setup 6: winget install JRSoftware.InnoSetup)
+powershell -ExecutionPolicy Bypass -File empaquetado\compilar.ps1   # → dist\OTP-to-Clipboard-Setup.exe
 ```
+
+Al publicar una release en GitHub, [una acción](.github/workflows/release.yml) compila el instalador desde el código y lo adjunta automáticamente.
 
 - [`codigos.py`](codigos.py): la app, el icono y la vigilancia del correo. La detección de códigos está en `extraer_codigo()`; si añades un formato nuevo, añade también un caso en [`tests/test_extraccion.py`](tests/test_extraccion.py).
 - [`autenticador.py`](autenticador.py): el 2FA (TOTP, importación de Google Authenticator, almacén cifrado, atajo y ventanas).

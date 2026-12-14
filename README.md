@@ -5,7 +5,7 @@
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
-  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip"><img alt="Download" src="https://img.shields.io/badge/download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe"><img alt="Download" src="https://img.shields.io/badge/download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="https://github.com/Martin-Quintana/email-otp-clipboard/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Martin-Quintana/email-otp-clipboard/tests.yml?style=for-the-badge&label=tests"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge&logo=python&logoColor=white">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge">
@@ -48,12 +48,18 @@ iPhone and Mac do it on their own: a code arrives and they offer to fill it in. 
 
 ## 📥 Install
 
-1. **[Download the ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip)** and unzip it.
-2. **Double-click `instalar.bat`**.
-   - If you don't have Python, it installs it for you.
-   - If Windows warns that the file comes from the Internet, click *More info → Run anyway*.
-3. A window opens to **connect your Gmail** (see below how to get an app password).
-4. Done! You'll see a blue icon with three dots next to the clock.
+1. **[Download the installer](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/OTP-to-Clipboard-Setup.exe)** (`OTP-to-Clipboard-Setup.exe`) and run it. No Python or admin rights needed.
+   - The installer isn't digitally signed yet, so Windows may show *"Windows protected your PC"*: click **More info → Run anyway**.
+2. A window opens to **connect your Gmail** (see below how to get an app password).
+3. Done! You'll see a blue icon with three dots next to the clock. In the Start menu it's called *Códigos de verificación (OTP to Clipboard)*.
+
+To update, download and install the new version on top: your settings and accounts are kept.
+
+<details>
+<summary>Alternative: install from source (with Python)</summary>
+
+[Download the ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip), unzip it and double-click `instalar.bat`. It installs Python if you don't have it.
+</details>
 
 ### 🔑 Google app password
 
@@ -151,13 +157,14 @@ For TOTP codes, yes: it shows the same codes as your authenticator app on your W
 
 ## 🗑️ Uninstall
 
-Run in PowerShell:
+Go to *Settings → Apps → Installed apps*, find **OTP to Clipboard** and click **Uninstall**. It asks whether to also delete the saved password, the 2FA keys on the PC (your phone isn't touched) and the settings.
+
+If you installed it from the ZIP (Python version), run this in PowerShell instead:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\CodigosVerificacion\desinstalar.ps1"
 ```
-
-It closes the app and removes the saved password, the 2FA keys on the PC (your phone isn't touched), shortcuts and settings. Python stays installed. Then revoke the app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+ Then revoke the app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 
 ## 👩‍💻 For developers
 
@@ -166,7 +173,12 @@ pip install -r requirements.txt
 python codigos.py                 # run the app
 python tests/test_extraccion.py   # code detection tests
 python tests/test_autenticador.py # 2FA tests (RFC 6238 vectors, import, encryption, QR)
+
+# Build the .exe and the installer (needs Inno Setup 6: winget install JRSoftware.InnoSetup)
+powershell -ExecutionPolicy Bypass -File empaquetado\compilar.ps1   # → dist\OTP-to-Clipboard-Setup.exe
 ```
+
+When a GitHub release is published, [a workflow](.github/workflows/release.yml) builds the installer from source and attaches it automatically.
 
 - [`codigos.py`](codigos.py): the app, tray icon and email watcher. Code detection is in `extraer_codigo()`; if you add a format, add a case to [`tests/test_extraccion.py`](tests/test_extraccion.py).
 - [`autenticador.py`](autenticador.py): 2FA (TOTP, Google Authenticator import, encrypted storage, global shortcut and windows).
