@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: MartinQuintana.OTPtoClipboard
 PackageVersion: 1.3.0
@@ -19,4 +19,4 @@ Tags:
 - portapapeles
 - totp
 ManifestType: locale
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0
