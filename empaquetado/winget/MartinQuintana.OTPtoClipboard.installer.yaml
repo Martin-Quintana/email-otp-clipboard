@@ -17,6 +17,6 @@ AppsAndFeaturesEntries:
 Installers:
 - Architecture: x64
   InstallerUrl: https://github.com/Martin-Quintana/email-otp-clipboard/releases/download/v1.3.0/OTP-to-Clipboard-Setup.exe
-  InstallerSha256: F25FC582A994F3E8535DBC5064AFBECAA8CDB2C5797ABC8B3D453E68618772D8
+  InstallerSha256: B4EF1FC2DAF5F349DB800CDF4ACD8ACFAAAD52F8E3F95725C249468F1422F3FD
 ManifestType: installer
 ManifestVersion: 1.12.0
