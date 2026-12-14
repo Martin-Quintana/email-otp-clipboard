@@ -54,12 +54,12 @@ Write-Host "  Usando $python"
 Paso 'Cerrando versiones anteriores que estén abiertas...'
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
     Where-Object { $_.CommandLine -like '*codigos.py*' } |
-    ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate | Out-Null }
+    ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate -ErrorAction SilentlyContinue | Out-Null }
 
 Paso "Copiando el programa a $destino..."
 New-Item -ItemType Directory -Force $destino | Out-Null
-Copy-Item (Join-Path $origen 'codigos.py'), (Join-Path $origen 'requirements.txt'), (Join-Path $origen 'desinstalar.ps1') $destino -Force
-if (-not (Test-Path (Join-Path $destino 'codigos.py'))) { Fallo 'No se pudieron copiar los archivos.' }
+Copy-Item (Join-Path $origen 'codigos.py'), (Join-Path $origen 'autenticador.py'), (Join-Path $origen 'requirements.txt'), (Join-Path $origen 'desinstalar.ps1') $destino -Force
+if (-not (Test-Path (Join-Path $destino 'autenticador.py'))) { Fallo 'No se pudieron copiar los archivos.' }
 
 Paso 'Preparando el entorno y las dependencias...'
 $venv = Join-Path $destino 'venv'

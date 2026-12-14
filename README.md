@@ -11,7 +11,8 @@
 
 <p align="center">
   <b>Te llega un correo con un código de verificación → el código ya está en tu portapapeles.</b><br>
-  Solo tienes que pegarlo con <kbd>Ctrl</kbd> + <kbd>V</kbd>.
+  Solo tienes que pegarlo con <kbd>Ctrl</kbd> + <kbd>V</kbd>.<br>
+  Y tus códigos de <b>Google Authenticator</b>, a un atajo de teclado.
 </p>
 
 ---
@@ -26,6 +27,7 @@ El iPhone y el Mac lo hacen solos: llega un código y te lo ofrecen para rellena
 - 🚫 **No se confunde** con números de pedido, facturas, años ni enlaces.
 - 👀 **No toca tu correo**: no marca nada como leído, no borra ni mueve nada.
 - 🔐 **Tu contraseña está a salvo**: se guarda cifrada en el Administrador de credenciales de Windows, nunca en un archivo de texto. No hay servidores intermedios: todo pasa entre tu PC y Gmail.
+- 🔢 **Códigos 2FA de Google Authenticator en el PC**: los importas una vez (siguen también en tu móvil) y los copias con <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>.
 - 🚀 **Arranca sola** al encender el PC.
 
 ## 📥 Instalación
@@ -57,10 +59,35 @@ Con **clic derecho en el icono** tienes:
 | Opción | Para qué |
 | --- | --- |
 | **Copiar último código** | Vuelve a copiarlo si has copiado otra cosa entre medias (también con un clic normal en el icono). |
+| **Códigos 2FA** | Tus cuentas de Google Authenticator: elige una y copia su código. También para importar y gestionar cuentas. |
 | **Pausar** | Deja de vigilar el correo hasta que lo vuelvas a activar. |
 | **Cambiar cuenta…** | Borra la contraseña guardada y te pide otra cuenta. |
 | **Abrir registro** | Muestra qué ha hecho el programa (nunca guarda los códigos). |
 | **Salir** | Cierra el programa hasta el próximo reinicio. |
+
+## 🔢 Códigos de Google Authenticator (2FA)
+
+Los códigos de 6 cifras que cambian cada 30 segundos no llegan por correo: el móvil los calcula con una clave secreta. Si copias esas claves al PC, la app calcula exactamente los mismos códigos que tu móvil, **a la vez y sin conexión**.
+
+<p align="center"><img src="docs/selector.png" alt="Ventana de códigos 2FA" width="420"></p>
+
+**Importar tus cuentas (una sola vez)**
+
+1. Clic derecho en el icono → **Códigos 2FA → Importar desde Google Authenticator…**
+2. En el móvil, abre Google Authenticator → menú → **Transferir cuentas → Exportar cuentas**, elige las cuentas y aparecerá un QR (o varios, si tienes muchas).
+3. Lee el QR con una de estas opciones:
+   - **Escanear con la cámara del PC**, si tienes webcam.
+   - **Abrir una imagen o captura del QR**: haz una captura en el móvil (en iPhone se puede; en Android, Google Authenticator la bloquea y tendrás que hacerle una foto con otro dispositivo) y pásala al PC por cable. Después borra la imagen, porque contiene tus claves.
+   - **Leer un QR que se ve en la pantalla**: para QR que ya están en el PC (por ejemplo, cuando una web te ofrece activar el 2FA: escanéalo con el móvil y léelo también aquí).
+   - **Escribir la clave a mano**, si la web te da la clave en texto.
+
+> **Tus cuentas siguen en el móvil.** Exportar no las borra: si Google Authenticator te pregunta si quieres eliminarlas, di que no.
+
+**Usarlos**
+
+Pulsa <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> en cualquier momento, escribe parte del nombre (por ejemplo `git`) y pulsa <kbd>Enter</kbd>: el código queda copiado y la ventana se cierra. Si al código le quedan menos de 4 segundos, la app espera al siguiente para que no te caduque al pegarlo. También puedes elegir la cuenta desde el menú del icono.
+
+Las claves se guardan **cifradas con DPAPI de Windows** en `%APPDATA%\CodigosVerificacion\cuentas2fa.dat`: solo tu usuario de Windows puede descifrarlas.
 
 ## ⚙️ Cómo funciona
 
@@ -87,9 +114,12 @@ Los ajustes están en `%APPDATA%\CodigosVerificacion\config.json`:
   "servidor_imap": "imap.gmail.com",
   "puerto": 993,
   "intervalo_segundos": 5,
-  "antiguedad_maxima_minutos": 15
+  "antiguedad_maxima_minutos": 15,
+  "atajo_2fa": "ctrl+alt+c"
 }
 ```
+
+`atajo_2fa` admite combinaciones como `ctrl+shift+f9` o `win+alt+2`.
 
 Cambiando `servidor_imap` debería funcionar con otros proveedores que permitan IMAP con contraseña de aplicación (por ejemplo `imap.mail.yahoo.com` o `imap.mail.me.com` para iCloud), aunque solo está probado con Gmail. Reinicia el programa después de editarlo.
 
@@ -112,6 +142,12 @@ El programa solo habla con el servidor de tu correo, con conexión cifrada. La c
 </details>
 
 <details>
+<summary><b>¿Es seguro tener los códigos 2FA en el PC?</b></summary>
+
+Es un compromiso entre comodidad y seguridad, el mismo que haces con gestores de contraseñas como Bitwarden o 1Password cuando guardan el 2FA. Las claves están cifradas y ligadas a tu usuario de Windows, así que un archivo robado no sirve en otro PC. Pero quien pueda entrar en tu sesión de Windows tendría el segundo factor. Usa una contraseña o Windows Hello en tu PC, y para cuentas muy sensibles (banco, correo principal) puedes dejar el 2FA solo en el móvil.
+</details>
+
+<details>
 <summary><b>¿Funciona con Outlook / Hotmail?</b></summary>
 
 Microsoft ya no permite el acceso IMAP con contraseña a las cuentas personales de Outlook.com, así que por ahora no. Una alternativa es reenviar automáticamente los correos a una cuenta de Gmail.
@@ -131,7 +167,7 @@ Ejecuta en PowerShell:
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\CodigosVerificacion\desinstalar.ps1"
 ```
 
-Cierra el programa y borra la contraseña guardada, los accesos directos y la configuración. Python se queda instalado. Después, revoca la contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+Cierra el programa y borra la contraseña guardada, las claves 2FA del PC (las del móvil no se tocan), los accesos directos y la configuración. Python se queda instalado. Después, revoca la contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 
 ## 👩‍💻 Para desarrolladores
 
@@ -139,9 +175,13 @@ Cierra el programa y borra la contraseña guardada, los accesos directos y la co
 pip install -r requirements.txt
 python codigos.py                 # arranca la app
 python tests/test_extraccion.py   # pruebas de la detección de códigos
+python tests/test_autenticador.py # pruebas de 2FA (vectores del RFC 6238, importación, cifrado, QR)
 ```
 
-Todo está en un solo archivo, [`codigos.py`](codigos.py). La detección de códigos está en `extraer_codigo()`. Si añades un formato nuevo, añade también un caso en [`tests/test_extraccion.py`](tests/test_extraccion.py). ¡Los pull requests son bienvenidos!
+- [`codigos.py`](codigos.py): la app, el icono y la vigilancia del correo. La detección de códigos está en `extraer_codigo()`; si añades un formato nuevo, añade también un caso en [`tests/test_extraccion.py`](tests/test_extraccion.py).
+- [`autenticador.py`](autenticador.py): el 2FA (TOTP, importación de Google Authenticator, almacén cifrado, atajo y ventanas).
+
+¡Los pull requests son bienvenidos!
 
 ---
 
@@ -154,6 +194,7 @@ Todo está en un solo archivo, [`codigos.py`](codigos.py). La detección de cód
 - Create a Google [app password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification) and paste it in the window that opens.
 - Your password is stored in the Windows Credential Manager. Nothing goes through third-party servers, emails are never marked as read, and codes are never logged.
 - Detects Spanish and English emails (`code`, `OTP`, `PIN`, `G-123456`, `123 456`, alphanumeric codes…).
+- **Google Authenticator on your PC**: import your accounts once from Google Authenticator's *Transfer accounts → Export* QR (they stay on your phone too), then press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>, type part of the name and hit <kbd>Enter</kbd> to copy the current code. Secrets are encrypted with Windows DPAPI.
 </details>
 
 <p align="center"><sub>Hecho con ☕ para no tener que abrir el correo cada vez que una web te pide un código.</sub></p>

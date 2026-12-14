@@ -29,6 +29,7 @@ APP = "CodigosVerificacion"
 DATA_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / APP
 CONFIG_FILE = DATA_DIR / "config.json"
 LOG_FILE = DATA_DIR / "registro.log"
+CUENTAS_2FA_FILE = DATA_DIR / "cuentas2fa.dat"
 
 DEFAULT_CONFIG = {
     "email": "",
@@ -36,6 +37,7 @@ DEFAULT_CONFIG = {
     "puerto": 993,
     "intervalo_segundos": 5,
     "antiguedad_maxima_minutos": 15,
+    "atajo_2fa": "ctrl+alt+c",
 }
 
 log = logging.getLogger(APP)
@@ -382,6 +384,9 @@ class App:
     def __init__(self, cfg, usuario, password):
         import pystray
 
+        import autenticador
+
+        self.pystray = pystray
         self.cfg = cfg
         self.usuario = usuario
         self.password = password
@@ -389,6 +394,12 @@ class App:
         self.pausado = False
         self.ultimo_codigo = None
         self.estado = "Conectando…"
+        self.almacen = autenticador.Almacen(CUENTAS_2FA_FILE)
+        self.ui = autenticador.Interfaz2FA(self.almacen, copiar_al_portapapeles,
+                                           self.notificar, self.refrescar_menu, crear_icono())
+        self.atajo = autenticador.AtajoGlobal(
+            cfg["atajo_2fa"], lambda: self.ui.pedir("selector"),
+            lambda error: self.notificar(f"{error}. Cámbialo en config.json.", "Atajo de 2FA"))
         Item = pystray.MenuItem
         self.icono = pystray.Icon(
             APP, crear_icono(), "Códigos de verificación",
@@ -397,6 +408,8 @@ class App:
                      if self.ultimo_codigo else "Aún no ha llegado ningún código",
                      self.recopiar, default=True, enabled=lambda _: bool(self.ultimo_codigo)),
                 Item(lambda _: f"{self.estado} · {self.usuario}", None, enabled=False),
+                pystray.Menu.SEPARATOR,
+                Item("Códigos 2FA", pystray.Menu(lambda: tuple(self._menu_2fa()))),
                 pystray.Menu.SEPARATOR,
                 Item("Pausar", self.alternar_pausa, checked=lambda _: self.pausado),
                 Item("Cambiar cuenta…", self.cambiar_cuenta),
@@ -408,8 +421,27 @@ class App:
     def iniciar(self):
         def setup(icono):
             icono.visible = True
+            self.ui.start()
+            self.atajo.start()
             Vigilante(self).start()
         self.icono.run(setup=setup)
+
+    def _menu_2fa(self):
+        from autenticador import etiqueta
+
+        Item = self.pystray.MenuItem
+        cuentas = self.almacen.ordenadas()
+        for cuenta in cuentas[:40]:
+            yield Item(etiqueta(cuenta), self._copiar_2fa(cuenta["id"]))
+        if cuentas:
+            yield self.pystray.Menu.SEPARATOR
+        yield Item(f"Buscar y copiar…   ({self.cfg['atajo_2fa'].title()})",
+                   lambda: self.ui.pedir("selector"))
+        yield Item("Importar desde Google Authenticator…", lambda: self.ui.pedir("importar"))
+        yield Item("Gestionar cuentas…", lambda: self.ui.pedir("gestionar"))
+
+    def _copiar_2fa(self, cid):
+        return lambda: self.ui.pedir("copiar_cuenta", cid)
 
     def refrescar_menu(self):
         self.icono.title = f"Códigos de verificación – {self.estado}"
@@ -444,6 +476,8 @@ class App:
 
     def salir(self):
         self.parar.set()
+        self.atajo.parar()
+        self.ui.pedir("salir")
         self.icono.stop()
 
 
@@ -453,6 +487,11 @@ def main():
     logging.basicConfig(
         filename=LOG_FILE, level=logging.INFO, encoding="utf-8",
         format="%(asctime)s %(levelname)s %(message)s")
+
+    try:  # ventanas nítidas en pantallas con escalado (125 %, 150 %…)
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
 
     if instancia_unica(esperar="--reiniciar" in sys.argv) is None:
         mensaje("Ya está en marcha: búscalo en la bandeja del sistema (junto al reloj).")

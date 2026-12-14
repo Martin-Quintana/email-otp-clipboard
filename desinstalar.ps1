@@ -9,7 +9,7 @@ $nombre  = 'Codigos de verificacion'
 Write-Host 'Cerrando el programa...'
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
     Where-Object { $_.CommandLine -like '*codigos.py*' } |
-    ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate | Out-Null }
+    ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate -ErrorAction SilentlyContinue | Out-Null }
 Start-Sleep -Seconds 1
 
 Write-Host 'Borrando la contraseña del Administrador de credenciales...'

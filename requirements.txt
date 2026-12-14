@@ -1,3 +1,4 @@
 pystray
 pillow
 keyring
+opencv-python-headless
