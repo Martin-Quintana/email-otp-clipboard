@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Códigos al portapapeles – Copia sola los códigos de verificación del correo y Google Authenticator en Windows</title>
+<meta name="description" content="App gratuita y de código abierto para Windows que copia sola al portapapeles los códigos de verificación que te llegan por correo, como el iPhone, y muestra tus códigos de Google Authenticator en el PC. Alternativa a Authy Desktop.">
+<link rel="canonical" href="https://martin-quintana.github.io/email-otp-clipboard/es.html">
+<link rel="alternate" hreflang="en" href="https://martin-quintana.github.io/email-otp-clipboard/">
+<link rel="alternate" hreflang="es" href="https://martin-quintana.github.io/email-otp-clipboard/es.html">
+<link rel="alternate" hreflang="x-default" href="https://martin-quintana.github.io/email-otp-clipboard/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Códigos al portapapeles – los códigos del correo se copian solos en Windows">
+<meta property="og:description" content="App gratuita para Windows: los códigos de verificación del correo van directos al portapapeles y tus códigos de Google Authenticator, a un atajo de teclado.">
+<meta property="og:url" content="https://martin-quintana.github.io/email-otp-clipboard/es.html">
+<meta property="og:image" content="https://martin-quintana.github.io/email-otp-clipboard/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='12' width='60' height='40' rx='12' fill='%232563eb'/%3E%3Ccircle cx='17' cy='32' r='6' fill='white'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3Ccircle cx='47' cy='32' r='6' fill='white'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Códigos al portapapeles (email-otp-clipboard)",
+  "description": "App de bandeja para Windows que copia automáticamente al portapapeles los códigos de verificación del correo y muestra los códigos TOTP de Google Authenticator en el PC.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows",
+  "softwareVersion": "1.2.0",
+  "inLanguage": "es",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+  "downloadUrl": "https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip",
+  "codeRepository": "https://github.com/Martin-Quintana/email-otp-clipboard",
+  "screenshot": "https://martin-quintana.github.io/email-otp-clipboard/selector.png",
+  "author": {"@type": "Person", "name": "Martin-Quintana", "url": "https://github.com/Martin-Quintana"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "¿Hay alguna app para PC que copie automáticamente los códigos de verificación del correo, como el iPhone?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Sí. Códigos al portapapeles vigila tu Gmail y, cuando llega un correo con un código de verificación, lo copia al portapapeles y muestra una notificación de Windows. Es gratuita y de código abierto."}},
+    {"@type": "Question", "name": "¿Puedo ver mis códigos de Google Authenticator en el PC con Windows?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Sí. Exporta tus cuentas desde Google Authenticator (Transferir cuentas > Exportar cuentas) e importa el QR en la app. Las cuentas siguen también en tu móvil y los dos muestran los mismos códigos."}},
+    {"@type": "Question", "name": "¿Sirve como alternativa a Authy Desktop?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Para los códigos TOTP, sí: muestra en Windows los mismos códigos que tu app de autenticación, cifrados con DPAPI y sin conexión. No sincroniza entre dispositivos como hacía Authy."}},
+    {"@type": "Question", "name": "¿Es seguro?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Solo se comunica con el servidor de tu correo por una conexión cifrada y usa una contraseña de aplicación de Google revocable, guardada en el Administrador de credenciales de Windows. Las claves 2FA se cifran con DPAPI. Quien pueda entrar en tu sesión de Windows podría ver los códigos, así que protege el PC con contraseña o Windows Hello."}}
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #fafafa; --surface: #ffffff; --border: #e5e7eb; --text: #111827; --muted: #4b5563;
+    --soft: #6b7280; --accent: #2563eb; --accent-text: #ffffff; --chip: #eff6ff; --hero-a: #1e3a8a; --hero-b: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111214; --surface: #1b1d21; --border: #2a2d33; --text: #f3f4f6; --muted: #c2c7d0;
+      --soft: #9aa1ad; --accent: #60a5fa; --accent-text: #0b1220; --chip: #172036;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  header.hero { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; padding: 64px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+  .lang { position: absolute; top: 16px; right: 20px; font-size: 14px; }
+  .lang a { color: #dbeafe; }
+  h1 { font: 600 clamp(34px, 5vw, 52px)/1.1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 16px; }
+  .hero p.lead { font-size: 19px; color: #dbeafe; margin: 0 0 28px; max-width: 34em; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px;
+         font-weight: 600; text-decoration: none; }
+  .btn.primary { background: #fff; color: #1e3a8a; }
+  .btn.ghost { border: 1px solid rgba(255,255,255,.55); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chips span { font-size: 13px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  .shot { width: 100%; max-width: 420px; justify-self: center; border-radius: 12px;
+          box-shadow: 0 24px 60px rgba(8, 20, 60, .45); }
+  section { padding: 56px 0 8px; }
+  h2 { font: 600 28px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .emoji { font-size: 24px; display: block; margin-bottom: 8px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--border);
+                border-radius: 12px; padding: 16px 18px 16px 60px; position: relative; color: var(--muted); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 15px; width: 28px; height: 28px;
+                        border-radius: 50%; background: var(--accent); color: var(--accent-text);
+                        display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  ol.steps strong { color: var(--text); }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  code, kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: .9em; background: var(--chip);
+              padding: 1px 6px; border-radius: 4px; }
+  .note { color: var(--soft); font-size: 14px; margin-top: 14px; }
+  footer { padding: 48px 0; color: var(--soft); font-size: 14px; text-align: center; }
+  @media (max-width: 820px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    header.hero { padding: 56px 0 40px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="lang"><a href="./" hreflang="en">English</a> · <b>Español</b></nav>
+  <div class="wrap">
+    <div>
+      <h1>Los códigos de verificación del correo, copiados solos en Windows</h1>
+      <p class="lead">Una app gratuita que hace lo mismo que el iPhone: cuando llega un correo con un código, ya lo tienes en el portapapeles. Y tus <b>códigos de Google Authenticator en el PC</b>, a un atajo de teclado.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip">⬇ Descargar para Windows</a>
+        <a class="btn ghost" href="https://github.com/Martin-Quintana/email-otp-clipboard/blob/main/README.es.md">Ver en GitHub</a>
+      </div>
+      <div class="chips"><span>Gratis</span><span>Código abierto (MIT)</span><span>Sin servidores intermedios</span><span>Modo claro y oscuro</span></div>
+    </div>
+    <img class="shot" src="selector.png" alt="Ventana de Códigos al portapapeles con códigos 2FA y su cuenta atrás" width="482" height="632">
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Qué hace</h2>
+    <div class="grid">
+      <div class="card"><span class="emoji">📋</span><h3>Códigos del correo al portapapeles</h3><p>Vigila tu Gmail y copia los códigos de verificación en cuanto llegan. Solo tienes que pulsar Ctrl + V.</p></div>
+      <div class="card"><span class="emoji">🔢</span><h3>Google Authenticator en el PC</h3><p>Importa tus cuentas una vez desde Google Authenticator. Siguen en tu móvil y los dos muestran los mismos códigos.</p></div>
+      <div class="card"><span class="emoji">⌨️</span><h3>Un solo atajo</h3><p>Pulsa <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>, escribe parte del nombre y Enter para copiar cualquier código 2FA.</p></div>
+      <div class="card"><span class="emoji">🔐</span><h3>Privada</h3><p>Contraseña de aplicación de Google revocable en el Administrador de credenciales de Windows; claves 2FA cifradas con DPAPI. Nada pasa por terceros.</p></div>
+      <div class="card"><span class="emoji">🧠</span><h3>Detección inteligente</h3><p>Entiende códigos como <code>482913</code>, <code>482 913</code>, <code>G-482913</code> o <code>F7K2Q</code>, en español e inglés, e ignora pedidos, facturas y enlaces.</p></div>
+      <div class="card"><span class="emoji">🎨</span><h3>Al estilo Windows 11</h3><p>Aspecto moderno que sigue tu modo claro u oscuro, y arranca sola con Windows.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Se instala en un minuto</h2>
+    <ol class="steps">
+      <li><strong>Descarga el ZIP</strong> y descomprímelo.</li>
+      <li><strong>Haz doble clic en <code>instalar.bat</code>.</strong> Si no tienes Python, lo instala él solo. Si Windows avisa de que el archivo viene de Internet, pulsa <i>Más información → Ejecutar de todas formas</i>.</li>
+      <li><strong>Conecta tu Gmail</strong> con una <a href="https://myaccount.google.com/apppasswords">contraseña de aplicación</a> de Google (necesita la verificación en 2 pasos).</li>
+      <li><strong>Opcional:</strong> importa tus cuentas de Google Authenticator desde el icono → <i>Códigos 2FA</i>.</li>
+    </ol>
+    <p class="note">Probada en Windows 11.</p>
+  </section>
+
+  <section>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Hay alguna app para PC que copie solos los códigos de verificación del correo, como el iPhone?</summary>
+      <p>Justo eso es esta app. El iPhone y el Mac lo hacen de serie; Windows no, así que esta app de la bandeja vigila tu Gmail, copia el código y te avisa con una notificación.</p></details>
+    <details><summary>¿Puedo ver mis códigos de Google Authenticator en el PC?</summary>
+      <p>Sí. En Google Authenticator usa <i>Transferir cuentas → Exportar cuentas</i> e importa el QR con la webcam, una captura, un QR en pantalla, un enlace <code>otpauth://</code> o la clave. Tus cuentas siguen en el móvil.</p></details>
+    <details><summary>¿Sirve como alternativa a Authy Desktop?</summary>
+      <p>Para los códigos TOTP, sí: los mismos códigos que tu app de autenticación, cifrados y sin conexión en Windows. No sincroniza entre dispositivos como hacía Authy; tu móvil sigue siendo la copia principal.</p></details>
+    <details><summary>¿Es seguro?</summary>
+      <p>Solo habla con el servidor de tu correo por una conexión cifrada. Quien pueda entrar en tu sesión de Windows podría ver tus códigos 2FA, así que protege el PC con contraseña o Windows Hello. El código es abierto: puedes leer exactamente lo que hace.</p></details>
+    <details><summary>¿Funciona con Outlook / Hotmail?</summary>
+      <p>Por ahora no: Microsoft ya no permite IMAP con contraseña en las cuentas personales de Outlook.com. Puedes reenviar esos correos automáticamente a Gmail.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Gratis y de código abierto con licencia MIT · <a href="https://github.com/Martin-Quintana/email-otp-clipboard">Código en GitHub</a> · <a href="./" hreflang="en">English</a></div>
+</footer>
+</body>
+</html>

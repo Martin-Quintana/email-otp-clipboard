@@ -1,121 +1,109 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Códigos al portapapeles" width="100%">
+  <img src="docs/banner-en.svg" alt="OTP to Clipboard" width="100%">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
 <p align="center">
-  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip"><img alt="Descargar" src="https://img.shields.io/badge/descargar-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip"><img alt="Download" src="https://img.shields.io/badge/download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="https://github.com/Martin-Quintana/email-otp-clipboard/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/Martin-Quintana/email-otp-clipboard/tests.yml?style=for-the-badge&label=tests"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-16a34a?style=for-the-badge">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge">
 </p>
 
 <p align="center">
-  <b>Te llega un correo con un código de verificación → el código ya está en tu portapapeles.</b><br>
-  Solo tienes que pegarlo con <kbd>Ctrl</kbd> + <kbd>V</kbd>.<br>
-  Y tus códigos de <b>Google Authenticator</b>, a un atajo de teclado.
+  <b>An email with a verification code arrives → the code is already on your clipboard.</b><br>
+  Just press <kbd>Ctrl</kbd> + <kbd>V</kbd>.<br>
+  And your <b>Google Authenticator</b> codes on your PC, one shortcut away.
 </p>
 
 ---
 
-El iPhone y el Mac lo hacen solos: llega un código y te lo ofrecen para rellenar. **En Windows no existe nada parecido para el correo**, así que esto es una pequeña app que se queda junto al reloj, vigila tu bandeja de entrada y, cuando llega un código, lo copia y te avisa con una notificación.
+iPhone and Mac do it on their own: a code arrives and they offer to fill it in. **Windows has nothing like it for email codes**, and since Authy shut down its desktop app there's no simple way to get your **2FA codes on a Windows PC** either. This is a small free, open-source tray app that does both:
 
-## ✨ Qué hace
+- It **watches your Gmail inbox** and, when a verification code (OTP) arrives, **copies it to the clipboard** and shows a notification.
+- It shows your **Google Authenticator (TOTP) codes on your PC**, the same ones as your phone, at the same time and offline. Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>, type part of the name, hit <kbd>Enter</kbd>.
 
-- 📋 **Copia el código automáticamente** al portapapeles en unos segundos.
-- 🔔 **Te avisa** con una notificación de Windows: *«482913 copiado al portapapeles»*.
-- 🧠 **Entiende los formatos habituales**, en español y en inglés: `482913`, `482 913`, `482-913`, `G-482913`, códigos alfanuméricos como `F7K2Q`, el código en el asunto o en grande en un correo HTML…
-- 🚫 **No se confunde** con números de pedido, facturas, años ni enlaces.
-- 👀 **No toca tu correo**: no marca nada como leído, no borra ni mueve nada.
-- 🔐 **Tu contraseña está a salvo**: se guarda cifrada en el Administrador de credenciales de Windows, nunca en un archivo de texto. No hay servidores intermedios: todo pasa entre tu PC y Gmail.
-- 🔢 **Códigos 2FA de Google Authenticator en el PC**: los importas una vez (siguen también en tu móvil) y los copias con <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>.
-- 🎨 **Interfaz moderna al estilo Windows 11**, en modo claro u oscuro según tu Windows.
-- 🚀 **Arranca sola** al encender el PC.
+🌐 Website: **https://martin-quintana.github.io/email-otp-clipboard/**
 
-## 📥 Instalación
+> The interface is currently in Spanish. Code detection works with English and Spanish emails.
 
-1. **[Descarga el ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip)** y descomprímelo.
-2. Haz **doble clic en `instalar.bat`**.
-   - Si no tienes Python, lo instala él solo.
-   - Si Windows te avisa de que el archivo viene de Internet, pulsa *Más información → Ejecutar de todas formas*.
-3. Se abrirá una ventana para **conectar tu Gmail** (mira abajo cómo conseguir la contraseña de aplicación).
-4. ¡Listo! Verás un icono azul con tres puntos junto al reloj.
+## ✨ Features
 
-Después de instalar ya puedes borrar el ZIP y la carpeta descomprimida.
-
-### 🔑 La contraseña de aplicación de Google
-
-Por seguridad, el programa **no usa tu contraseña normal de Gmail**, sino una *contraseña de aplicación*: una clave de 16 letras que solo sirve para leer el correo y que puedes revocar cuando quieras.
-
-1. Activa la [verificación en 2 pasos](https://myaccount.google.com/signinoptions/twosv) si no la tienes (es obligatoria para crear contraseñas de aplicación).
-2. Entra en **[myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)**.
-3. Escribe un nombre (por ejemplo, *Códigos PC*) y pulsa **Crear**.
-4. Copia las 16 letras y pégalas en la ventana del programa (con o sin espacios, da igual).
-
-## 🖱️ Uso
-
-No tienes que hacer nada: pide un código en cualquier web y, cuando llegue el correo, aparecerá la notificación y el código estará listo para pegar.
-
-Con **clic derecho en el icono** tienes:
-
-| Opción | Para qué |
-| --- | --- |
-| **Copiar último código** | Vuelve a copiarlo si has copiado otra cosa entre medias (también con un clic normal en el icono). |
-| **Códigos 2FA** | Tus cuentas de Google Authenticator: elige una y copia su código. También para importar y gestionar cuentas. |
-| **Pausar** | Deja de vigilar el correo hasta que lo vuelvas a activar. |
-| **Cambiar cuenta…** | Borra la contraseña guardada y te pide otra cuenta. |
-| **Abrir registro** | Muestra qué ha hecho el programa (nunca guarda los códigos). |
-| **Salir** | Cierra el programa hasta el próximo reinicio. |
-
-## 🔢 Códigos de Google Authenticator (2FA)
-
-Los códigos de 6 cifras que cambian cada 30 segundos no llegan por correo: el móvil los calcula con una clave secreta. Si copias esas claves al PC, la app calcula exactamente los mismos códigos que tu móvil, **a la vez y sin conexión**.
+- 📋 **Auto-copies email verification codes** to your clipboard within seconds.
+- 🔔 **Windows notification**: *"482913 copied to clipboard"*.
+- 🧠 **Understands common formats** in English and Spanish: `482913`, `482 913`, `482-913`, `G-482913`, alphanumeric codes like `F7K2Q`, codes in the subject or in big type in HTML emails…
+- 🚫 **No false positives** from order numbers, invoices, years or links.
+- 👀 **Doesn't touch your email**: never marks anything as read, deletes or moves messages.
+- 🔢 **Google Authenticator codes on Windows**: import your accounts once from Google Authenticator's *Transfer accounts* QR. They **stay on your phone too**.
+- 🔐 **Your secrets are safe**: the Gmail app password lives in the Windows Credential Manager and 2FA keys are encrypted with Windows DPAPI. No servers in between: everything stays between your PC and Gmail.
+- 🎨 **Modern Windows 11 look**, light or dark following your Windows theme.
+- 🚀 **Starts with Windows** and lives next to the clock.
 
 <p align="center">
-  <img src="docs/selector.png" alt="Ventana de códigos 2FA" width="400">
+  <img src="docs/selector.png" alt="2FA codes window" width="400">
   &nbsp;
-  <img src="docs/importar.png" alt="Ventana para importar cuentas" width="448">
+  <img src="docs/importar.png" alt="Import accounts window" width="448">
 </p>
 
-**Importar tus cuentas (una sola vez)**
+## 📥 Install
 
-1. Clic derecho en el icono → **Códigos 2FA → Importar desde Google Authenticator…**
-2. En el móvil, abre Google Authenticator → menú → **Transferir cuentas → Exportar cuentas**, elige las cuentas y aparecerá un QR (o varios, si tienes muchas).
-3. Lee el QR con una de estas opciones:
-   - **Escanear con la cámara del PC**, si tienes webcam.
-   - **Abrir una imagen o captura del QR**: haz una captura en el móvil (en iPhone se puede; en Android, Google Authenticator la bloquea y tendrás que hacerle una foto con otro dispositivo) y pásala al PC por cable. Después borra la imagen, porque contiene tus claves.
-   - **Leer un QR que se ve en la pantalla**: para QR que ya están en el PC (por ejemplo, cuando una web te ofrece activar el 2FA: escanéalo con el móvil y léelo también aquí).
-   - **Escribir la clave a mano**, si la web te da la clave en texto.
+1. **[Download the ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip)** and unzip it.
+2. **Double-click `instalar.bat`**.
+   - If you don't have Python, it installs it for you.
+   - If Windows warns that the file comes from the Internet, click *More info → Run anyway*.
+3. A window opens to **connect your Gmail** (see below how to get an app password).
+4. Done! You'll see a blue icon with three dots next to the clock.
 
-> **Tus cuentas siguen en el móvil.** Exportar no las borra: si Google Authenticator te pregunta si quieres eliminarlas, di que no.
+### 🔑 Google app password
 
-**Usarlos**
+The app **doesn't use your normal Gmail password**. It uses an *app password*: a 16-letter key that can only read your email and that you can revoke at any time.
 
-Pulsa <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> en cualquier momento, escribe parte del nombre (por ejemplo `git`) y pulsa <kbd>Enter</kbd>: el código queda copiado y la ventana se cierra. Si al código le quedan menos de 4 segundos, la app espera al siguiente para que no te caduque al pegarlo. También puedes elegir la cuenta desde el menú del icono.
+1. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/twosv) if you haven't (required for app passwords).
+2. Go to **[myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)**.
+3. Type a name (e.g. *PC codes*) and click **Create**.
+4. Copy the 16 letters into the app's window (spaces don't matter).
 
-Las claves se guardan **cifradas con DPAPI de Windows** en `%APPDATA%\CodigosVerificacion\cuentas2fa.dat`: solo tu usuario de Windows puede descifrarlas.
+## 🔢 Google Authenticator codes on your PC
 
-## ⚙️ Cómo funciona
+The 6-digit codes that change every 30 seconds aren't sent to you: your phone computes them from a secret key. Copy those keys to your PC and the app computes exactly the same codes as your phone.
+
+**Import your accounts (once)**
+
+1. Right-click the tray icon → **Códigos 2FA → Importar desde Google Authenticator…**
+2. On your phone, open Google Authenticator → menu → **Transfer accounts → Export accounts**, pick the accounts and a QR code appears (several if you have many).
+3. Read the QR with one of these options:
+   - **Webcam** scan.
+   - **Open a screenshot or photo of the QR** (iPhone allows screenshots there; Android blocks them, so take a photo with another device). Transfer it by cable and delete it afterwards: it contains your keys.
+   - **Read a QR shown on screen**, e.g. when a website offers to set up 2FA: scan it with your phone and read it here too.
+   - **Paste an `otpauth://` link** or **type the secret key**.
+
+> **Your accounts stay on your phone.** Exporting doesn't remove them: if Google Authenticator asks whether to delete them, say no.
+
+**Use them**: press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> anywhere, type part of the name (e.g. `git`) and press <kbd>Enter</kbd>. The code is copied and the window closes. If the code has less than 4 seconds left, the app waits for the next one so it doesn't expire while you paste it.
+
+## ⚙️ How it works
 
 ```mermaid
 flowchart LR
-    A[📧 Llega un correo<br>a Gmail] --> B{¿Habla de un código<br>de verificación?}
-    B -- No --> X[Se ignora]
-    B -- Sí --> C[Extrae el código<br>del asunto o del texto]
-    C --> D[📋 Lo copia al<br>portapapeles]
-    D --> E[🔔 Notificación<br>de Windows]
+    A[📧 Email arrives<br>in Gmail] --> B{Is it about a<br>verification code?}
+    B -- No --> X[Ignored]
+    B -- Yes --> C[Extracts the code<br>from subject or body]
+    C --> D[📋 Copies it to<br>the clipboard]
+    D --> E[🔔 Windows<br>notification]
 ```
 
-- Se conecta a Gmail por **IMAP** (conexión cifrada) y mira la bandeja de entrada cada 5 segundos.
-- Solo revisa los correos que **llegan mientras está abierto** y que tengan menos de 15 minutos; los antiguos los ignora.
-- Si se corta Internet o el PC entra en suspensión, se reconecta solo.
+- Connects to Gmail over **IMAP** (encrypted) and checks the inbox every 5 seconds.
+- Only looks at emails that **arrive while it's running** and are less than 15 minutes old.
+- Reconnects on its own after network drops or sleep.
 
-## 🛠️ Configuración avanzada
+## 🛠️ Advanced settings
 
-Los ajustes están en `%APPDATA%\CodigosVerificacion\config.json`:
+Settings live in `%APPDATA%\CodigosVerificacion\config.json`:
 
 ```json
 {
-  "email": "tu.correo@gmail.com",
+  "email": "you@gmail.com",
   "servidor_imap": "imap.gmail.com",
   "puerto": 993,
   "intervalo_segundos": 5,
@@ -124,83 +112,68 @@ Los ajustes están en `%APPDATA%\CodigosVerificacion\config.json`:
 }
 ```
 
-`atajo_2fa` admite combinaciones como `ctrl+shift+f9` o `win+alt+2`.
+Changing `servidor_imap` should work with other providers that allow IMAP with an app password (e.g. `imap.mail.yahoo.com`, or `imap.mail.me.com` for iCloud), though it's only tested with Gmail. `atajo_2fa` accepts shortcuts like `ctrl+shift+f9` or `win+alt+2`. Restart the app after editing.
 
-Cambiando `servidor_imap` debería funcionar con otros proveedores que permitan IMAP con contraseña de aplicación (por ejemplo `imap.mail.yahoo.com` o `imap.mail.me.com` para iCloud), aunque solo está probado con Gmail. Reinicia el programa después de editarlo.
-
-## ❓ Preguntas frecuentes
+## ❓ FAQ
 
 <details>
-<summary><b>No aparece la notificación al llegar un código</b></summary>
+<summary><b>Is it safe to keep 2FA codes on my PC?</b></summary>
 
-- Comprueba que el icono está junto al reloj (puede estar escondido en la flecha <kbd>^</kbd>).
-- Pasa el ratón por encima del icono: debe decir *Vigilando*. Si dice *Contraseña rechazada*, usa **Cambiar cuenta…** y crea una contraseña de aplicación nueva.
-- Si el correo cae en **Spam**, no se lee (solo se vigila la bandeja de entrada).
-- Revisa que las notificaciones de Python no estén silenciadas en *Configuración → Sistema → Notificaciones*.
-- Si un correo concreto no se detecta, [abre un issue](https://github.com/Martin-Quintana/email-otp-clipboard/issues) con el texto del correo (¡cambia el código y tus datos!).
+It's a trade-off between convenience and security, the same one password managers like Bitwarden or 1Password make when they store 2FA. The keys are encrypted and tied to your Windows user, so a stolen file is useless on another PC, but anyone who can log into your Windows session would have your second factor. Use a password or Windows Hello on your PC, and keep 2FA for very sensitive accounts (bank, main email) on your phone only if you prefer.
 </details>
 
 <details>
-<summary><b>¿Es seguro?</b></summary>
+<summary><b>No notification when a code arrives</b></summary>
 
-El programa solo habla con el servidor de tu correo, con conexión cifrada. La contraseña de aplicación se guarda con el Administrador de credenciales de Windows, igual que las contraseñas de otras apps. El código es corto y abierto: puedes leer exactamente lo que hace en [`codigos.py`](codigos.py). Y si dejas de usarlo, revoca la contraseña de aplicación en Google y deja de funcionar al instante.
+- Check the icon is next to the clock (it may be hidden behind the <kbd>^</kbd> arrow).
+- Hover over the icon: it should say *Vigilando* (watching). If it says *Contraseña rechazada*, use **Cambiar cuenta…** and create a new app password.
+- Emails in **Spam** aren't read (only the inbox is watched).
+- If a specific email isn't detected, [open an issue](https://github.com/Martin-Quintana/email-otp-clipboard/issues) with its text (change the code and your details!).
 </details>
 
 <details>
-<summary><b>¿Es seguro tener los códigos 2FA en el PC?</b></summary>
+<summary><b>Does it work with Outlook / Hotmail?</b></summary>
 
-Es un compromiso entre comodidad y seguridad, el mismo que haces con gestores de contraseñas como Bitwarden o 1Password cuando guardan el 2FA. Las claves están cifradas y ligadas a tu usuario de Windows, así que un archivo robado no sirve en otro PC. Pero quien pueda entrar en tu sesión de Windows tendría el segundo factor. Usa una contraseña o Windows Hello en tu PC, y para cuentas muy sensibles (banco, correo principal) puedes dejar el 2FA solo en el móvil.
+Microsoft no longer allows IMAP with passwords on personal Outlook.com accounts, so not for now. As a workaround, auto-forward those emails to a Gmail account.
 </details>
 
 <details>
-<summary><b>¿Funciona con Outlook / Hotmail?</b></summary>
+<summary><b>What about codes sent by SMS?</b></summary>
 
-Microsoft ya no permite el acceso IMAP con contraseña a las cuentas personales de Outlook.com, así que por ahora no. Una alternativa es reenviar automáticamente los correos a una cuenta de Gmail.
+This app is for email. For SMS on an Android phone, Windows' **Phone Link** app already shows a *Copy code* button in the notification.
 </details>
 
 <details>
-<summary><b>¿Y los códigos que llegan por SMS?</b></summary>
+<summary><b>Is it a good Authy Desktop alternative?</b></summary>
 
-Esta app es solo para el correo. Para los SMS en un móvil Android, la app **Enlace Móvil** de Windows ya muestra un botón *Copiar código* en la notificación.
+For TOTP codes, yes: it shows the same codes as your authenticator app on your Windows PC, encrypted and offline. It doesn't sync between devices like Authy did. Your phone keeps being the main copy.
 </details>
 
-## 🗑️ Desinstalar
+## 🗑️ Uninstall
 
-Ejecuta en PowerShell:
+Run in PowerShell:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\CodigosVerificacion\desinstalar.ps1"
 ```
 
-Cierra el programa y borra la contraseña guardada, las claves 2FA del PC (las del móvil no se tocan), los accesos directos y la configuración. Python se queda instalado. Después, revoca la contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+It closes the app and removes the saved password, the 2FA keys on the PC (your phone isn't touched), shortcuts and settings. Python stays installed. Then revoke the app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
 
-## 👩‍💻 Para desarrolladores
+## 👩‍💻 For developers
 
 ```powershell
 pip install -r requirements.txt
-python codigos.py                 # arranca la app
-python tests/test_extraccion.py   # pruebas de la detección de códigos
-python tests/test_autenticador.py # pruebas de 2FA (vectores del RFC 6238, importación, cifrado, QR)
+python codigos.py                 # run the app
+python tests/test_extraccion.py   # code detection tests
+python tests/test_autenticador.py # 2FA tests (RFC 6238 vectors, import, encryption, QR)
 ```
 
-- [`codigos.py`](codigos.py): la app, el icono y la vigilancia del correo. La detección de códigos está en `extraer_codigo()`; si añades un formato nuevo, añade también un caso en [`tests/test_extraccion.py`](tests/test_extraccion.py).
-- [`autenticador.py`](autenticador.py): el 2FA (TOTP, importación de Google Authenticator, almacén cifrado, atajo y ventanas).
-- [`estilo.py`](estilo.py): el aspecto Windows 11 (tema claro/oscuro con [sv-ttk](https://github.com/rdbende/Sun-Valley-ttk-theme), barra de título, iconos Fluent y componentes).
+- [`codigos.py`](codigos.py): the app, tray icon and email watcher. Code detection is in `extraer_codigo()`; if you add a format, add a case to [`tests/test_extraccion.py`](tests/test_extraccion.py).
+- [`autenticador.py`](autenticador.py): 2FA (TOTP, Google Authenticator import, encrypted storage, global shortcut and windows).
+- [`estilo.py`](estilo.py): the Windows 11 look (light/dark theme with [sv-ttk](https://github.com/rdbende/Sun-Valley-ttk-theme), title bar, Fluent icons and components).
 
-¡Los pull requests son bienvenidos!
+Pull requests are welcome, including translations of the interface!
 
 ---
 
-<details>
-<summary>🇬🇧 <b>English</b></summary>
-
-**Email verification codes → clipboard, automatically, on Windows.** Like iOS/macOS do, but for any PC: a tiny tray app watches your Gmail inbox over IMAP and, when an email with a verification code arrives, copies the code to your clipboard and shows a notification. Just press <kbd>Ctrl</kbd> + <kbd>V</kbd>.
-
-- Download the [ZIP](https://github.com/Martin-Quintana/email-otp-clipboard/releases/latest/download/email-otp-clipboard.zip), unzip it and double-click `instalar.bat` (it installs Python if needed).
-- Create a Google [app password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification) and paste it in the window that opens.
-- Your password is stored in the Windows Credential Manager. Nothing goes through third-party servers, emails are never marked as read, and codes are never logged.
-- Detects Spanish and English emails (`code`, `OTP`, `PIN`, `G-123456`, `123 456`, alphanumeric codes…).
-- **Google Authenticator on your PC**: import your accounts once from Google Authenticator's *Transfer accounts → Export* QR (they stay on your phone too), then press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>, type part of the name and hit <kbd>Enter</kbd> to copy the current code. Secrets are encrypted with Windows DPAPI.
-</details>
-
-<p align="center"><sub>Hecho con ☕ para no tener que abrir el correo cada vez que una web te pide un código.</sub></p>
+<p align="center"><sub>Made with ☕ so you don't have to open your email every time a website asks for a code.</sub></p>
