@@ -58,7 +58,7 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
 
 Paso "Copiando el programa a $destino..."
 New-Item -ItemType Directory -Force $destino | Out-Null
-Copy-Item (Join-Path $origen 'codigos.py'), (Join-Path $origen 'autenticador.py'), (Join-Path $origen 'requirements.txt'), (Join-Path $origen 'desinstalar.ps1') $destino -Force
+Copy-Item (Join-Path $origen 'codigos.py'), (Join-Path $origen 'autenticador.py'), (Join-Path $origen 'estilo.py'), (Join-Path $origen 'requirements.txt'), (Join-Path $origen 'desinstalar.ps1') $destino -Force
 if (-not (Test-Path (Join-Path $destino 'autenticador.py'))) { Fallo 'No se pudieron copiar los archivos.' }
 
 Paso 'Preparando el entorno y las dependencias...'

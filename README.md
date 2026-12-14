@@ -28,6 +28,7 @@ El iPhone y el Mac lo hacen solos: llega un código y te lo ofrecen para rellena
 - 👀 **No toca tu correo**: no marca nada como leído, no borra ni mueve nada.
 - 🔐 **Tu contraseña está a salvo**: se guarda cifrada en el Administrador de credenciales de Windows, nunca en un archivo de texto. No hay servidores intermedios: todo pasa entre tu PC y Gmail.
 - 🔢 **Códigos 2FA de Google Authenticator en el PC**: los importas una vez (siguen también en tu móvil) y los copias con <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd>.
+- 🎨 **Interfaz moderna al estilo Windows 11**, en modo claro u oscuro según tu Windows.
 - 🚀 **Arranca sola** al encender el PC.
 
 ## 📥 Instalación
@@ -69,7 +70,11 @@ Con **clic derecho en el icono** tienes:
 
 Los códigos de 6 cifras que cambian cada 30 segundos no llegan por correo: el móvil los calcula con una clave secreta. Si copias esas claves al PC, la app calcula exactamente los mismos códigos que tu móvil, **a la vez y sin conexión**.
 
-<p align="center"><img src="docs/selector.png" alt="Ventana de códigos 2FA" width="420"></p>
+<p align="center">
+  <img src="docs/selector.png" alt="Ventana de códigos 2FA" width="400">
+  &nbsp;
+  <img src="docs/importar.png" alt="Ventana para importar cuentas" width="448">
+</p>
 
 **Importar tus cuentas (una sola vez)**
 
@@ -180,6 +185,7 @@ python tests/test_autenticador.py # pruebas de 2FA (vectores del RFC 6238, impor
 
 - [`codigos.py`](codigos.py): la app, el icono y la vigilancia del correo. La detección de códigos está en `extraer_codigo()`; si añades un formato nuevo, añade también un caso en [`tests/test_extraccion.py`](tests/test_extraccion.py).
 - [`autenticador.py`](autenticador.py): el 2FA (TOTP, importación de Google Authenticator, almacén cifrado, atajo y ventanas).
+- [`estilo.py`](estilo.py): el aspecto Windows 11 (tema claro/oscuro con [sv-ttk](https://github.com/rdbende/Sun-Valley-ttk-theme), barra de título, iconos Fluent y componentes).
 
 ¡Los pull requests son bienvenidos!
 

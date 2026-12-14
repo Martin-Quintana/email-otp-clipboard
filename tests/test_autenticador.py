@@ -47,6 +47,11 @@ c = a.parsear_otpauth("otpauth://totp/GitHub:usuario%40ejemplo.com?secret=JBSWY3
 comprobar("otpauth emisor", c["emisor"], "GitHub")
 comprobar("otpauth nombre", c["nombre"], "usuario@ejemplo.com")
 comprobar("otpauth etiqueta", a.etiqueta(c), "GitHub (usuario@ejemplo.com)")
+comprobar("«+» como espacio", a.limpiar_texto("Epic+Games"), "Epic Games")
+comprobar("«+» al final se respeta", a.limpiar_texto("Disney+"), "Disney+")
+c = a.nueva_cuenta("JBSWY3DPEHPK3PXP", "Epic+Games", "yo+alias@gmail.com")
+comprobar("servicio con «+» corregido", c["emisor"], "Epic Games")
+comprobar("alias de Gmail con «+» intacto", c["nombre"], "yo+alias@gmail.com")
 c = a.parsear_otpauth("otpauth://totp/Ejemplo?secret=JBSWY3DPEHPK3PXP&digits=8&algorithm=SHA256&period=60")
 comprobar("otpauth parámetros", (c["digitos"], c["algoritmo"], c["periodo"]), (8, "SHA256", 60))
 

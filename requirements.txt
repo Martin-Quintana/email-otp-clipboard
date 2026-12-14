@@ -2,3 +2,4 @@ pystray
 pillow
 keyring
 opencv-python-headless>=4.8,<5
+sv-ttk

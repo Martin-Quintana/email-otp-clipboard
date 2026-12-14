@@ -10,7 +10,6 @@ Códigos 2FA por tiempo (TOTP), como Google Authenticator, dentro de la app.
 """
 import base64
 import ctypes
-import hashlib
 import hmac
 import json
 import logging
@@ -68,6 +67,12 @@ def formatear_codigo(codigo):
     return f"{codigo[:mitad]} {codigo[mitad:]}"
 
 
+def limpiar_texto(texto):
+    """Algunas webs guardan los espacios como «+» («Epic+Games»). Solo se cambian
+    los «+» entre dos letras o números, para no estropear nombres como «Disney+»."""
+    return re.sub(r"(?<=\w)\+(?=\w)", " ", (texto or "").strip())
+
+
 def nueva_cuenta(secreto, emisor="", nombre="", algoritmo="SHA1", digitos=6, periodo=30):
     algoritmo = (algoritmo or "SHA1").upper()
     if algoritmo not in ALGORITMOS:
@@ -76,8 +81,8 @@ def nueva_cuenta(secreto, emisor="", nombre="", algoritmo="SHA1", digitos=6, per
         raise ValueError(f"Número de cifras no compatible: {digitos}")
     return {
         "id": uuid.uuid4().hex,
-        "emisor": (emisor or "").strip(),
-        "nombre": (nombre or "").strip(),
+        "emisor": limpiar_texto(emisor),
+        "nombre": (nombre or "").strip(),  # aquí «+» es legítimo (alias como yo+web@gmail.com)
         "secreto": normalizar_secreto(secreto),
         "algoritmo": algoritmo,
         "digitos": int(digitos),
@@ -353,7 +358,10 @@ class Almacen:
         if not self.ruta.exists():
             return []
         try:
-            return json.loads(descifrar(self.ruta.read_bytes()).decode("utf-8"))
+            cuentas = json.loads(descifrar(self.ruta.read_bytes()).decode("utf-8"))
+            for cuenta in cuentas:  # corrige servicios importados con versiones anteriores
+                cuenta["emisor"] = limpiar_texto(cuenta.get("emisor"))
+            return cuentas
         except Exception as exc:
             copia = self.ruta.with_suffix(f".ilegible-{int(time.time())}")
             log.error("No se pudo descifrar %s (%s). Se aparta como %s", self.ruta, exc, copia.name)
@@ -448,15 +456,6 @@ class AtajoGlobal(threading.Thread):
 # --------------------------------------------------------------------------
 # Ventanas (todas en un único hilo de Tk)
 # --------------------------------------------------------------------------
-INSTRUCCIONES = (
-    "1. En el móvil, abre Google Authenticator → menú → «Transferir cuentas» → "
-    "«Exportar cuentas» y elige las cuentas.\n"
-    "2. Lee aquí el QR que aparece con uno de estos métodos.\n\n"
-    "Las cuentas se quedan también en el móvil: exportar no las borra "
-    "(si te pregunta si quieres eliminarlas, di que no)."
-)
-
-
 class Interfaz2FA(threading.Thread):
     def __init__(self, almacen, copiar, notificar, al_cambiar, icono=None):
         super().__init__(daemon=True)
@@ -466,6 +465,7 @@ class Interfaz2FA(threading.Thread):
         self.cola = queue.Queue()
         self.ventanas = {}
         self.lotes = {}
+        self._recargar_gestion = None
 
     # -- comunicación con otros hilos -------------------------------------
     def pedir(self, accion, *args):
@@ -475,7 +475,9 @@ class Interfaz2FA(threading.Thread):
         import tkinter as tk
         from tkinter import ttk
 
-        self.tk, self.ttk = tk, ttk
+        import estilo
+
+        self.tk, self.ttk, self.es = tk, ttk, estilo
         self.root = tk.Tk()
         self.root.withdraw()
         if self.icono is not None:
@@ -483,9 +485,7 @@ class Interfaz2FA(threading.Thread):
 
             self._foto_icono = ImageTk.PhotoImage(self.icono)
             self.root.iconphoto(True, self._foto_icono)
-        estilo = ttk.Style(self.root)
-        estilo.configure("Codigos.Treeview", font=("Segoe UI", 12), rowheight=38)
-        estilo.configure("Grande.TButton", padding=(10, 8))
+        self.tema = estilo.Tema(self.root)
         self.root.after(100, self._procesar_cola)
         self.root.mainloop()
 
@@ -505,36 +505,28 @@ class Interfaz2FA(threading.Thread):
         self.root.after(100, self._procesar_cola)
 
     # -- utilidades -------------------------------------------------------
-    def _ventana(self, clave, titulo, ancho, alto, padre=None):
-        """Crea (o trae al frente) una ventana. Devuelve (ventana, es_nueva)."""
+    def _ventana(self, clave, titulo, ancho, alto):
+        """Crea (oculta) o trae al frente una ventana. Devuelve (ventana, es_nueva)."""
         existente = self.ventanas.get(clave)
         if existente is not None and existente.winfo_exists():
-            self._al_frente(existente)
+            self.es.al_frente(existente)
             return existente, False
-        w = self.tk.Toplevel(padre or self.root)
+        self.tema.actualizar()
+        w = self.tk.Toplevel(self.root)
+        w.withdraw()
         w.title(titulo)
         w.attributes("-topmost", True)
-        x = (w.winfo_screenwidth() - ancho) // 2
-        y = (w.winfo_screenheight() - alto) // 3
-        w.geometry(f"{ancho}x{alto}+{x}+{y}")
-        w.minsize(ancho // 2, alto // 2)
+        self.es.preparar_ventana(w, self.tema)
+        self.es.centrar(w, self.es.escalar(w, ancho), self.es.escalar(w, alto))
+        w.minsize(self.es.escalar(w, int(ancho * 0.75)), self.es.escalar(w, int(alto * 0.6)))
         self.ventanas[clave] = w
         return w, True
-
-    def _al_frente(self, w):
-        w.deiconify()
-        w.lift()
-        w.focus_force()
-        try:
-            ctypes.windll.user32.SetForegroundWindow(ctypes.windll.user32.GetParent(w.winfo_id()))
-        except Exception:
-            pass
 
     def _avisar_cambio(self):
         """Tras añadir, renombrar o borrar: refresca el menú y la ventana de gestionar."""
         self.al_cambiar()
         gestion = self.ventanas.get("gestionar")
-        if gestion is not None and gestion.winfo_exists():
+        if self._recargar_gestion and gestion is not None and gestion.winfo_exists():
             self._recargar_gestion()
 
     def copiar_cuenta(self, cid):
@@ -550,125 +542,198 @@ class Interfaz2FA(threading.Thread):
         log.info("Código 2FA copiado (%s)", etiqueta(cuenta))
         self.notificar(f"{codigo} copiado · válido {math.ceil(resto)} s", f"Código 2FA de {etiqueta(cuenta)}")
 
+    def _estado_vacio(self, padre, icono, titulo, texto, boton=None, comando=None):
+        t, es, c = self.tema, self.es, self.tema.c
+        caja = self.tk.Frame(padre, bg=c["fondo"])
+        caja.pack(expand=True, pady=es.escalar(padre, 60))
+        self.tk.Label(caja, text=es.ICONO[icono], font=t.icono(34), bg=c["fondo"], fg=c["tenue"]).pack()
+        es.etiqueta(caja, t, titulo, 13, semi=True).pack(pady=(14, 4))
+        es.etiqueta(caja, t, texto, 10, "tenue", justify="center",
+                    wraplength=es.escalar(padre, 320)).pack()
+        if boton:
+            self.ttk.Button(caja, text=boton, style="Accent.TButton", command=comando).pack(pady=(16, 0))
+        return caja
+
     # -- selector ---------------------------------------------------------
     def selector(self):
-        tk, ttk = self.tk, self.ttk
-        w, nueva = self._ventana("selector", "Códigos 2FA", 540, 520)
+        tk, es = self.tk, self.es
+        w, nueva = self._ventana("selector", "Códigos 2FA", 480, 600)
         if not nueva:
             return
+        t, c = self.tema, self.tema.c
 
-        marco = ttk.Frame(w, padding=12)
-        marco.pack(fill="both", expand=True)
-        busqueda = tk.StringVar()
-        entrada = ttk.Entry(marco, textvariable=busqueda, font=("Segoe UI", 12))
-        entrada.pack(fill="x")
-        ttk.Label(marco, text="Escribe para buscar · ↑↓ para elegir · Enter copia · Esc cierra",
-                  foreground="#666").pack(anchor="w", pady=(4, 8))
+        raiz = tk.Frame(w, bg=c["fondo"])
+        raiz.pack(fill="both", expand=True, padx=20, pady=(14, 12))
+        cabecera = tk.Frame(raiz, bg=c["fondo"])
+        cabecera.pack(fill="x")
+        es.titulo(cabecera, t, "Códigos 2FA", 20).pack(side="left")
+        es.BotonIcono(cabecera, t, "ajustes", self.gestionar, tooltip="Gestionar cuentas").pack(side="right")
+        es.BotonIcono(cabecera, t, "anadir", self.importar, tooltip="Importar cuentas").pack(side="right")
 
-        lista = ttk.Treeview(marco, columns=("codigo", "seg"), show="tree",
-                             selectmode="browse", style="Codigos.Treeview")
-        lista.column("#0", width=180, minwidth=120, stretch=True)
-        lista.column("codigo", width=130, anchor="center", stretch=False)
-        lista.column("seg", width=70, anchor="center", stretch=False)
-        lista.tag_configure("urgente", foreground="#c62828")
+        busqueda = es.CajaBusqueda(raiz, t, "Buscar cuenta")
+        busqueda.pack(fill="x", pady=(12, 10))
+        es.etiqueta(raiz, t, "↑ ↓ para elegir   ·   Enter para copiar   ·   Esc para cerrar",
+                    9, "tenue").pack(side="bottom", pady=(10, 0))
+        lista = es.Lista(raiz, t)
         lista.pack(fill="both", expand=True)
 
-        vacio = tk.Label(lista, foreground="#666", background="white", justify="center",
-                         font=("Segoe UI", 10),
-                         text="Aún no hay cuentas.\nPulsa «Importar…» para traerlas de Google Authenticator.")
+        estado = {"filas": [], "sel": 0, "hover": None, "firma": None}
 
-        abajo = ttk.Frame(marco)
-        abajo.pack(fill="x", pady=(10, 0))
-        ttk.Button(abajo, text="Importar…", command=self.importar).pack(side="left")
-        ttk.Button(abajo, text="Gestionar…", command=self.gestionar).pack(side="left", padx=6)
-        ttk.Button(abajo, text="Copiar", command=lambda: copiar_seleccion()).pack(side="right")
+        def pintar(info):
+            seleccionada = estado["filas"] and estado["filas"][estado["sel"]] is info
+            fondo = c["seleccion"] if seleccionada else c["hover"] if estado["hover"] is info else c["fondo"]
+            es.pintar_fondo(info["fila"], fondo, excepto=(info["barra"],))
+            info["barra"].configure(bg=c["acento"] if seleccionada else fondo)
 
-        def pintar(*_):
+        def pintar_todas():
+            for info in estado["filas"]:
+                pintar(info)
+
+        def al_pasar(info, dentro):
+            estado["hover"] = info if dentro else None
+            pintar(info)
+
+        def crear_fila(indice, cuenta):
+            fila = tk.Frame(lista.interior, bg=c["fondo"], cursor="hand2")
+            fila.pack(fill="x", pady=1)
+            barra = tk.Frame(fila, width=es.escalar(w, 3), bg=c["fondo"])
+            barra.pack(side="left", fill="y", pady=es.escalar(w, 16))
+            principal = cuenta["emisor"] or cuenta["nombre"] or "Sin nombre"
+            es.Avatar(fila, t, principal, 38).pack(side="left", padx=(10, 12), pady=10)
+            textos = tk.Frame(fila, bg=c["fondo"])
+            textos.pack(side="left", fill="x", expand=True)
+            tk.Label(textos, text=principal, font=t.fuente(11, semi=True), bg=c["fondo"],
+                     fg=c["texto"], anchor="w").pack(fill="x")
+            if cuenta["emisor"] and cuenta["nombre"]:
+                tk.Label(textos, text=cuenta["nombre"], font=t.fuente(9), bg=c["fondo"],
+                         fg=c["tenue"], anchor="w").pack(fill="x")
+            anillo = es.Anillo(fila, t, 30)
+            anillo.pack(side="right", padx=(12, 8))
+            codigo = tk.Label(fila, text="", font=(t.f_codigo, 18), bg=c["fondo"], fg=c["texto"])
+            codigo.pack(side="right")
+            info = {"id": cuenta["id"], "cuenta": cuenta, "fila": fila, "barra": barra,
+                    "codigo": codigo, "anillo": anillo, "texto": None}
+
+            def clic(_e):
+                estado["sel"] = indice
+                copiar_seleccion()
+
+            es.enlazar_todo(fila, "<Enter>", lambda e: al_pasar(info, True))
+            es.enlazar_todo(fila, "<Leave>", lambda e: al_pasar(info, False))
+            es.enlazar_todo(fila, "<Button-1>", clic)
+            return info
+
+        def reconstruir(*_):
             if not w.winfo_exists():
                 return
-            filtro = busqueda.get().strip().lower()
-            cuentas = [c for c in self.almacen.ordenadas() if filtro in etiqueta(c).lower()]
-            ids = [c["id"] for c in cuentas]
-            if list(lista.get_children()) != ids:
-                lista.delete(*lista.get_children())
-                for c in cuentas:
-                    lista.insert("", "end", iid=c["id"], text="  " + etiqueta(c))
-                if ids:
-                    lista.selection_set(ids[0])
-                    lista.focus(ids[0])
-            for c in cuentas:
-                resto = math.ceil(segundos_restantes(c["periodo"]))
-                lista.item(c["id"], values=(formatear_codigo(codigo_de(c)), f"{resto} s"),
-                           tags=("urgente",) if resto <= 5 else ())
-            if self.almacen.cuentas:
-                vacio.place_forget()
-            else:
-                vacio.place(relx=0.5, rely=0.45, anchor="center")
+            filtro = busqueda.var.get().strip().lower()
+            cuentas = [x for x in self.almacen.ordenadas() if filtro in etiqueta(x).lower()]
+            firma = (filtro, tuple((x["id"], etiqueta(x)) for x in cuentas), bool(self.almacen.cuentas))
+            if firma == estado["firma"]:
+                return
+            cambio_filtro = estado["firma"] is None or estado["firma"][0] != filtro
+            estado["firma"] = firma
+            lista.vaciar()
+            estado["hover"] = None
+            estado["filas"] = [crear_fila(i, x) for i, x in enumerate(cuentas)]
+            if cambio_filtro:
+                estado["sel"] = 0
+            estado["sel"] = min(estado["sel"], max(0, len(cuentas) - 1))
+            if not self.almacen.cuentas:
+                self._estado_vacio(lista.interior, "escudo", "Aún no hay cuentas",
+                                   "Importa tus cuentas de Google Authenticator para tener sus códigos "
+                                   "también en el PC.", "Importar cuentas", self.importar)
+            elif not cuentas:
+                self._estado_vacio(lista.interior, "buscar", "Sin resultados",
+                                   f"No hay ninguna cuenta que contenga «{busqueda.var.get().strip()}».")
+            pintar_todas()
+            actualizar_codigos()
+
+        def actualizar_codigos():
+            for info in estado["filas"]:
+                cuenta = info["cuenta"]
+                codigo = formatear_codigo(codigo_de(cuenta))
+                if codigo != info["texto"]:
+                    info["texto"] = codigo
+                    info["codigo"].configure(text=codigo)
+                resto = segundos_restantes(cuenta["periodo"])
+                info["anillo"].actualizar(resto / cuenta["periodo"], math.ceil(resto))
 
         def tic():
             if w.winfo_exists():
-                pintar()
-                w.after(500, tic)
+                reconstruir()
+                actualizar_codigos()
+                w.after(250, tic)
 
         def mover(delta):
-            hijos = lista.get_children()
-            if not hijos:
-                return "break"
-            actual = lista.selection()
-            i = hijos.index(actual[0]) if actual else -1
-            i = max(0, min(len(hijos) - 1, i + delta))
-            lista.selection_set(hijos[i])
-            lista.focus(hijos[i])
-            lista.see(hijos[i])
+            if estado["filas"]:
+                estado["sel"] = max(0, min(len(estado["filas"]) - 1, estado["sel"] + delta))
+                pintar_todas()
+                lista.ver(estado["filas"][estado["sel"]]["fila"])
             return "break"
 
         def copiar_seleccion(*_):
-            seleccion = lista.selection() or lista.get_children()
-            if not seleccion:
+            if not estado["filas"]:
                 return
-            cerrar()
-            self.copiar_cuenta(seleccion[0])
-
-        def cerrar(*_):
+            cid = estado["filas"][estado["sel"]]["id"]
             w.destroy()
+            self.copiar_cuenta(cid)
 
-        busqueda.trace_add("write", pintar)
-        entrada.bind("<Down>", lambda e: mover(1))
-        entrada.bind("<Up>", lambda e: mover(-1))
-        lista.bind("<Double-1>", copiar_seleccion)
+        busqueda.var.trace_add("write", reconstruir)
+        busqueda.entrada.bind("<Down>", lambda e: mover(1))
+        busqueda.entrada.bind("<Up>", lambda e: mover(-1))
         w.bind("<Return>", copiar_seleccion)
-        w.bind("<Escape>", cerrar)
+        w.bind("<Escape>", lambda e: w.destroy())
         tic()
-        self._al_frente(w)
-        entrada.focus_set()
+        self.es.al_frente(w)
+        busqueda.entrada.focus_set()
 
     # -- importar ---------------------------------------------------------
     def importar(self):
-        tk, ttk = self.tk, self.ttk
-        w, nueva = self._ventana("importar", "Importar cuentas 2FA", 520, 520)
+        tk, es = self.tk, self.es
+        w, nueva = self._ventana("importar", "Importar cuentas 2FA", 540, 690)
         if not nueva:
             return
+        t, c = self.tema, self.tema.c
         self.lotes = {}
-        marco = ttk.Frame(w, padding=16)
-        marco.pack(fill="both", expand=True)
-        ttk.Label(marco, text="Importar desde Google Authenticator",
-                  font=("Segoe UI", 13, "bold")).pack(anchor="w")
-        ttk.Label(marco, text=INSTRUCCIONES, wraplength=480, justify="left").pack(anchor="w", pady=(6, 12))
 
-        estado = ttk.Label(marco, wraplength=480, justify="left", foreground="#1b5e20")
-        botones = [
-            ("Escanear con la cámara del PC", lambda: self._camara(w, estado)),
-            ("Leer un QR que se ve en la pantalla", lambda: self._pantalla(w, estado)),
-            ("Abrir una imagen o captura del QR…", lambda: self._imagen(w, estado)),
-            ("Pegar un enlace otpauth://…", lambda: self._enlace(w, estado)),
-            ("Escribir la clave a mano…", lambda: self._manual(w, estado)),
+        raiz = tk.Frame(w, bg=c["fondo"])
+        raiz.pack(fill="both", expand=True, padx=24, pady=(16, 18))
+        es.titulo(raiz, t, "Importar cuentas", 20).pack(anchor="w")
+        es.etiqueta(raiz, t, "En Google Authenticator abre el menú → «Transferir cuentas» → «Exportar "
+                    "cuentas», elige las cuentas y lee aquí el QR que aparece.", 10, "secundario",
+                    justify="left", wraplength=es.escalar(w, 480)).pack(anchor="w", pady=(6, 8))
+        aviso_movil = tk.Frame(raiz, bg=c["fondo"])
+        aviso_movil.pack(anchor="w", pady=(0, 14))
+        tk.Label(aviso_movil, text=es.ICONO["movil"], font=t.icono(11), bg=c["fondo"],
+                 fg=c["exito"]).pack(side="left", padx=(0, 8))
+        es.etiqueta(aviso_movil, t, "Tus cuentas seguirán también en el móvil: exportar no las borra.",
+                    9, "secundario").pack(side="left")
+
+        pie = tk.Frame(raiz, bg=c["fondo"])
+        pie.pack(side="bottom", fill="x", pady=(14, 0))
+        self.ttk.Button(pie, text="Cerrar", command=w.destroy).pack(side="right")
+
+        aviso = es.BarraAviso(raiz, t)
+        acciones = [
+            ("camara", "Escanear con la cámara", "Enseña a la webcam el QR que muestra el móvil",
+             lambda: self._camara(w, aviso)),
+            ("imagen", "Abrir una captura o foto del QR", "Pásala al PC por cable y bórrala después",
+             lambda: self._imagen(w, aviso)),
+            ("pantalla", "Leer un QR de la pantalla", "Para un QR que ya se ve en este PC",
+             lambda: self._pantalla(w, aviso)),
+            ("enlace", "Pegar un enlace", "otpauth:// u otpauth-migration://",
+             lambda: self._enlace(w, aviso)),
+            ("teclado", "Escribir la clave", "La clave en texto que te da la web",
+             lambda: self._manual(w, aviso)),
         ]
-        for texto, accion in botones:
-            ttk.Button(marco, text=texto, style="Grande.TButton", command=accion).pack(fill="x", pady=3)
-        estado.pack(anchor="w", pady=(12, 0))
-        ttk.Button(marco, text="Cerrar", command=w.destroy).pack(side="bottom", anchor="e")
+        for icono, titulo, descripcion, comando in acciones:
+            es.TarjetaAccion(raiz, t, icono, titulo, descripcion, comando).pack(fill="x", pady=3)
+        aviso.empaquetar_al_mostrar(fill="x", pady=(14, 0))
+        w.bind("<Escape>", lambda e: w.destroy())
+        self.es.al_frente(w)
 
-    def _importar_textos(self, textos, estado):
+    def _importar_textos(self, textos, aviso):
         """Importa los textos leídos de QR. Devuelve True si alguno era válido."""
         mensajes, validos = [], False
         for texto in textos:
@@ -680,7 +745,7 @@ class Interfaz2FA(threading.Thread):
             validos = True
             anadidas, repetidas = self.almacen.anadir(cuentas)
             if anadidas:
-                mensajes.append("Añadidas: " + ", ".join(etiqueta(c) for c in anadidas) + ".")
+                mensajes.append("Añadidas: " + ", ".join(etiqueta(x) for x in anadidas) + ".")
             if repetidas:
                 mensajes.append(f"{repetidas} ya estaban en el PC.")
             if saltadas:
@@ -695,10 +760,10 @@ class Interfaz2FA(threading.Thread):
             if anadidas:
                 log.info("Importadas %d cuentas 2FA", len(anadidas))
                 self._avisar_cambio()
-        estado.configure(text="\n".join(mensajes), foreground="#1b5e20" if validos else "#c62828")
+        aviso.mostrar("\n".join(mensajes), "ok" if validos else "error")
         return validos
 
-    def _pantalla(self, w, estado):
+    def _pantalla(self, w, aviso):
         w.withdraw()
         selector = self.ventanas.get("selector")
         if selector is not None and selector.winfo_exists():
@@ -710,18 +775,16 @@ class Interfaz2FA(threading.Thread):
             finally:
                 if selector is not None and selector.winfo_exists():
                     selector.deiconify()
-                w.deiconify()
-                self._al_frente(w)
+                self.es.al_frente(w)
             if not textos:
-                estado.configure(foreground="#c62828", text=(
-                    "No he encontrado ningún QR en la pantalla. Asegúrate de que se ve entero "
-                    "y no lo tapa ninguna ventana."))
+                aviso.mostrar("No he encontrado ningún QR en la pantalla. Asegúrate de que se ve entero "
+                              "y de que no lo tapa ninguna ventana.", "error")
                 return
-            self._importar_textos(textos, estado)
+            self._importar_textos(textos, aviso)
 
         w.after(400, leer)
 
-    def _imagen(self, w, estado):
+    def _imagen(self, w, aviso):
         from tkinter import filedialog
 
         ruta = filedialog.askopenfilename(
@@ -732,71 +795,60 @@ class Interfaz2FA(threading.Thread):
         try:
             textos = leer_qr(leer_imagen(ruta))
         except ValueError as exc:
-            estado.configure(text=str(exc), foreground="#c62828")
+            aviso.mostrar(str(exc), "error")
             return
         if not textos:
-            estado.configure(foreground="#c62828", text=(
-                "No he encontrado ningún QR en esa imagen. Prueba con una captura de pantalla "
-                "o una foto más cercana y nítida."))
+            aviso.mostrar("No he encontrado ningún QR en esa imagen. Prueba con una captura de pantalla "
+                          "o con una foto más cercana y nítida.", "error")
             return
-        if self._importar_textos(textos, estado):
-            estado.configure(text=estado.cget("text") + "\n\nConsejo: borra la imagen, porque contiene tus claves.")
+        if self._importar_textos(textos, aviso):
+            aviso.mostrar(aviso.texto + "\n\nConsejo: borra la imagen, porque contiene tus claves.", "ok")
 
-    def _enlace(self, w, estado):
-        from tkinter import simpledialog
+    def _enlace(self, w, aviso):
+        r = self.es.formulario(w, self.tema, "Pegar enlace", "Pegar un enlace",
+                               [("texto", "Enlace otpauth:// u otpauth-migration://", "", False)],
+                               boton="Importar",
+                               validar=lambda v: None if v["texto"].strip() else "Pega el enlace.")
+        if r:
+            self._importar_textos([r["texto"]], aviso)
 
-        texto = simpledialog.askstring("Pegar enlace", "Pega el enlace otpauth:// u otpauth-migration://",
-                                       parent=w)
-        if texto:
-            self._importar_textos([texto], estado)
+    def _manual(self, w, aviso):
+        def crear(v):
+            return nueva_cuenta(v["secreto"], v["emisor"], v["nombre"])
 
-    def _manual(self, w, estado):
-        tk, ttk = self.tk, self.ttk
-        d = tk.Toplevel(w)
-        d.title("Añadir clave a mano")
-        d.attributes("-topmost", True)
-        d.resizable(False, False)
-        marco = ttk.Frame(d, padding=16)
-        marco.pack()
-        campos = {}
-        for fila, (clave, texto) in enumerate([("emisor", "Servicio (p. ej. GitHub):"),
-                                               ("nombre", "Cuenta (opcional):"),
-                                               ("secreto", "Clave secreta:")]):
-            ttk.Label(marco, text=texto).grid(row=fila * 2, column=0, sticky="w")
-            campos[clave] = ttk.Entry(marco, width=42)
-            campos[clave].grid(row=fila * 2 + 1, column=0, pady=(0, 8))
-        ttk.Label(marco, foreground="#666", wraplength=300, justify="left",
-                  text="Es la clave que da la web cuando eliges «¿No puedes escanear el código?». "
-                       "Añádela también en el móvil para tenerla en los dos sitios.").grid(row=6, column=0, sticky="w")
-        error = ttk.Label(marco, foreground="#c62828", wraplength=300)
-        error.grid(row=7, column=0, sticky="w", pady=(6, 0))
-
-        def guardar(*_):
+        def validar(v):
             try:
-                cuenta = nueva_cuenta(campos["secreto"].get(), campos["emisor"].get(), campos["nombre"].get())
+                cuenta = crear(v)
             except ValueError as exc:
-                error.configure(text=str(exc))
-                return
+                return str(exc)
             if not cuenta["emisor"] and not cuenta["nombre"]:
-                error.configure(text="Pon al menos el nombre del servicio.")
-                return
-            anadidas, _ = self.almacen.anadir([cuenta])
-            estado.configure(foreground="#1b5e20",
-                             text=f"Añadida: {etiqueta(cuenta)}." if anadidas else "Esa clave ya estaba en el PC.")
-            if anadidas:
-                self._avisar_cambio()
-            d.destroy()
+                return "Pon al menos el nombre del servicio."
+            return None
 
-        ttk.Button(marco, text="Añadir", command=guardar).grid(row=8, column=0, sticky="e", pady=(8, 0))
-        d.bind("<Return>", guardar)
-        d.bind("<Escape>", lambda e: d.destroy())
-        campos["emisor"].focus_set()
+        r = self.es.formulario(
+            w, self.tema, "Añadir clave", "Añadir una cuenta",
+            [("emisor", "Servicio (p. ej. GitHub)", "", False),
+             ("nombre", "Cuenta (opcional)", "", False),
+             ("secreto", "Clave secreta", "", False)],
+            boton="Añadir", validar=validar,
+            nota="Es la clave que da la web al elegir «¿No puedes escanear el código?». "
+                 "Añádela también en el móvil para tenerla en los dos sitios.")
+        if not r:
+            return
+        cuenta = crear(r)
+        anadidas, _ = self.almacen.anadir([cuenta])
+        if anadidas:
+            aviso.mostrar(f"Añadida: {etiqueta(cuenta)}.", "ok")
+            self._avisar_cambio()
+        else:
+            aviso.mostrar("Esa clave ya estaba en el PC.", "info")
 
-    def _camara(self, w, estado):
+    def _camara(self, w, aviso):
         import cv2
         from PIL import Image, ImageTk
 
-        estado.configure(foreground="#555", text="Buscando la cámara…")
+        tk, es, t, c = self.tk, self.es, self.tema, self.tema.c
+        aviso.mostrar("Buscando la cámara…", "info")
         w.update()
         camara = abrir_camara()
         if camara is None:
@@ -809,22 +861,33 @@ class Interfaz2FA(threading.Thread):
                           "Configuración → Privacidad y seguridad → Cámara → «Permitir que las "
                           "aplicaciones de escritorio accedan a la cámara».")
             log.warning("No se pudo abrir ninguna cámara")
-            estado.configure(foreground="#c62828", text=(
-                motivo + "\n\nMientras tanto puedes usar «Abrir una imagen o captura del QR»."))
+            aviso.mostrar(motivo + "\n\nMientras tanto puedes usar «Abrir una captura o foto del QR».",
+                          "error")
             return
-        estado.configure(text="")
-        v = self.tk.Toplevel(w)
-        v.title("Enseña el QR a la cámara")
+        aviso.ocultar()
+
+        v = tk.Toplevel(w)
+        v.withdraw()
+        v.title("Escanear QR")
         v.attributes("-topmost", True)
-        imagen = self.ttk.Label(v)
+        es.preparar_ventana(v, t)
+        raiz = tk.Frame(v, bg=c["fondo"])
+        raiz.pack(fill="both", expand=True, padx=20, pady=16)
+        es.titulo(raiz, t, "Enseña el QR a la cámara", 16).pack(anchor="w", pady=(0, 10))
+        imagen = tk.Label(raiz, bg=c["tarjeta"])
         imagen.pack()
-        aviso = self.ttk.Label(v, text="Acerca el móvil con el QR a la cámara…", padding=8)
-        aviso.pack()
+        aviso_camara = es.BarraAviso(raiz, t)
+        aviso_camara.empaquetar_al_mostrar(fill="x", pady=(10, 0))
+        aviso_camara.mostrar("Acerca el móvil con el QR a la cámara…", "info")
         vistos, contador = set(), [0]
 
         def cerrar():
             camara.release()
             v.destroy()
+
+        pie = tk.Frame(raiz, bg=c["fondo"])
+        pie.pack(side="bottom", fill="x", pady=(12, 0))
+        self.ttk.Button(pie, text="Cerrar", command=cerrar).pack(side="right")
 
         def tic():
             if not v.winfo_exists():
@@ -833,79 +896,92 @@ class Interfaz2FA(threading.Thread):
             if ok:
                 contador[0] += 1
                 if contador[0] % 3 == 0:
-                    nuevos = [t for t in leer_qr(fotograma, rapido=True) if t not in vistos]
+                    nuevos = [x for x in leer_qr(fotograma, rapido=True) if x not in vistos]
                     if nuevos:
                         vistos.update(nuevos)
-                        if self._importar_textos(nuevos, estado):
-                            aviso.configure(text=estado.cget("text"))
+                        valido = self._importar_textos(nuevos, aviso)
+                        aviso_camara.mostrar(aviso.texto, "ok" if valido else "error")
                 rgb = Image.fromarray(cv2.cvtColor(fotograma, cv2.COLOR_BGR2RGB))
-                rgb.thumbnail((640, 480))
+                rgb.thumbnail((es.escalar(v, 560), es.escalar(v, 420)))
                 foto = ImageTk.PhotoImage(rgb)
                 imagen.configure(image=foto)
                 imagen.image = foto
             v.after(40, tic)
 
         v.protocol("WM_DELETE_WINDOW", cerrar)
+        v.bind("<Escape>", lambda e: cerrar())
         tic()
+        es.al_frente(v)
 
     # -- gestionar --------------------------------------------------------
     def gestionar(self):
-        tk, ttk = self.tk, self.ttk
-        from tkinter import messagebox, simpledialog
-
-        w, nueva = self._ventana("gestionar", "Cuentas 2FA", 520, 440)
+        tk, es = self.tk, self.es
+        w, nueva = self._ventana("gestionar", "Cuentas 2FA", 520, 600)
         if not nueva:
             return
-        marco = ttk.Frame(w, padding=12)
-        marco.pack(fill="both", expand=True)
-        lista = ttk.Treeview(marco, columns=("emisor", "nombre"), show="headings", selectmode="browse")
-        lista.heading("emisor", text="Servicio")
-        lista.heading("nombre", text="Cuenta")
-        lista.column("emisor", width=180)
-        lista.column("nombre", width=280)
+        t, c = self.tema, self.tema.c
+
+        raiz = tk.Frame(w, bg=c["fondo"])
+        raiz.pack(fill="both", expand=True, padx=24, pady=(16, 18))
+        es.titulo(raiz, t, "Tus cuentas", 20).pack(anchor="w")
+        resumen = es.etiqueta(raiz, t, "", 10, "secundario")
+        resumen.pack(anchor="w", pady=(4, 12))
+        pie = tk.Frame(raiz, bg=c["fondo"])
+        pie.pack(side="bottom", fill="x", pady=(14, 0))
+        self.ttk.Button(pie, text="Cerrar", command=w.destroy).pack(side="right")
+        self.ttk.Button(pie, text="Importar cuentas", style="Accent.TButton",
+                        command=self.importar).pack(side="right", padx=(0, 8))
+        lista = es.Lista(raiz, t)
         lista.pack(fill="both", expand=True)
 
+        def fila(cuenta):
+            marco = tk.Frame(lista.interior, bg=c["tarjeta"], highlightthickness=1,
+                             highlightbackground=c["borde"], highlightcolor=c["borde"])
+            marco.pack(fill="x", pady=3)
+            principal = cuenta["emisor"] or cuenta["nombre"] or "Sin nombre"
+            es.Avatar(marco, t, principal, 32, fondo=c["tarjeta"]).pack(side="left", padx=(14, 12), pady=12)
+            textos = tk.Frame(marco, bg=c["tarjeta"])
+            textos.pack(side="left", fill="x", expand=True)
+            tk.Label(textos, text=principal, font=t.fuente(10, semi=True), bg=c["tarjeta"],
+                     fg=c["texto"], anchor="w").pack(fill="x")
+            if cuenta["emisor"] and cuenta["nombre"]:
+                tk.Label(textos, text=cuenta["nombre"], font=t.fuente(9), bg=c["tarjeta"],
+                         fg=c["tenue"], anchor="w").pack(fill="x")
+            es.BotonIcono(marco, t, "borrar", lambda: eliminar(cuenta), fondo=c["tarjeta"],
+                          tooltip="Quitar del PC").pack(side="right", padx=(0, 10))
+            es.BotonIcono(marco, t, "editar", lambda: renombrar(cuenta), fondo=c["tarjeta"],
+                          tooltip="Renombrar").pack(side="right")
+
         def recargar():
-            lista.delete(*lista.get_children())
-            for c in self.almacen.ordenadas():
-                lista.insert("", "end", iid=c["id"], values=(c["emisor"], c["nombre"]))
+            lista.vaciar()
+            cuentas = self.almacen.ordenadas()
+            n = len(cuentas)
+            resumen.configure(text=(f"{n} cuenta{'s' if n != 1 else ''} en este PC · siguen también en tu móvil"
+                                    if n else "Aún no hay cuentas en este PC"))
+            for cuenta in cuentas:
+                fila(cuenta)
+            if not cuentas:
+                self._estado_vacio(lista.interior, "escudo", "Aún no hay cuentas",
+                                   "Pulsa «Importar cuentas» para traerlas de Google Authenticator.")
 
-        self._recargar_gestion = recargar
-
-        def seleccionada():
-            sel = lista.selection()
-            return self.almacen.buscar(sel[0]) if sel else None
-
-        def renombrar():
-            c = seleccionada()
-            if not c:
-                return
-            emisor = simpledialog.askstring("Renombrar", "Servicio:", initialvalue=c["emisor"], parent=w)
-            if emisor is None:
-                return
-            nombre = simpledialog.askstring("Renombrar", "Cuenta:", initialvalue=c["nombre"], parent=w)
-            if nombre is None:
-                return
-            self.almacen.renombrar(c["id"], emisor, nombre)
-            recargar()
-            self._avisar_cambio()
-
-        def eliminar():
-            c = seleccionada()
-            if not c:
-                return
-            if messagebox.askyesno("Eliminar", f"¿Quitar «{etiqueta(c)}» de este PC?\n\n"
-                                   "Seguirá en tu móvil.", parent=w):
-                self.almacen.eliminar(c["id"])
-                recargar()
+        def renombrar(cuenta):
+            r = es.formulario(w, t, "Renombrar", "Renombrar cuenta",
+                              [("emisor", "Servicio", cuenta["emisor"], False),
+                               ("nombre", "Cuenta", cuenta["nombre"], False)],
+                              validar=lambda v: None if (v["emisor"].strip() or v["nombre"].strip())
+                              else "Pon al menos el nombre del servicio.")
+            if r:
+                self.almacen.renombrar(cuenta["id"], r["emisor"], r["nombre"])
                 self._avisar_cambio()
 
-        abajo = ttk.Frame(marco)
-        abajo.pack(fill="x", pady=(10, 0))
-        ttk.Button(abajo, text="Renombrar…", command=renombrar).pack(side="left")
-        ttk.Button(abajo, text="Eliminar", command=eliminar).pack(side="left", padx=6)
-        ttk.Button(abajo, text="Importar…", command=self.importar).pack(side="left")
-        ttk.Button(abajo, text="Cerrar", command=w.destroy).pack(side="right")
-        lista.bind("<Double-1>", lambda e: renombrar())
+        def eliminar(cuenta):
+            if es.confirmar(w, t, "Quitar cuenta", "¿Quitar esta cuenta del PC?",
+                            f"«{etiqueta(cuenta)}» dejará de aparecer aquí, pero seguirá en tu móvil.",
+                            boton="Quitar"):
+                self.almacen.eliminar(cuenta["id"])
+                self._avisar_cambio()
+
+        self._recargar_gestion = recargar
         recargar()
-        self._al_frente(w)
+        w.bind("<Escape>", lambda e: w.destroy())
+        self.es.al_frente(w)

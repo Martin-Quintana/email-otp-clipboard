@@ -220,57 +220,86 @@ def probar_login(cfg, usuario, password):
 def pedir_credenciales(cfg):
     """Ventana para introducir el correo y la contraseña de aplicación."""
     import tkinter as tk
+    import webbrowser
+    from tkinter import ttk
+
+    import estilo as es
 
     resultado = {}
     root = tk.Tk()
-    root.title("Códigos de verificación")
+    root.withdraw()
+    root.title("Conectar Gmail")
     root.resizable(False, False)
     root.attributes("-topmost", True)
+    try:
+        from PIL import ImageTk
 
-    frm = tk.Frame(root, padx=18, pady=14)
-    frm.pack()
-    tk.Label(frm, text="Conectar con tu Gmail", font=("Segoe UI", 12, "bold")).grid(
-        row=0, column=0, sticky="w", pady=(0, 8))
-    tk.Label(frm, text="Correo:").grid(row=1, column=0, sticky="w")
-    e_email = tk.Entry(frm, width=40)
+        foto = ImageTk.PhotoImage(crear_icono())
+        root.iconphoto(True, foto)
+    except Exception:
+        pass
+    t = es.Tema(root)
+    c = t.c
+    es.preparar_ventana(root, t)
+    es.centrar(root, es.escalar(root, 440), es.escalar(root, 540))
+
+    marco = tk.Frame(root, bg=c["fondo"])
+    marco.pack(fill="both", expand=True, padx=28, pady=(24, 22))
+
+    tam = es.escalar(root, 48)
+    insignia = tk.Canvas(marco, width=tam, height=tam, bg=c["fondo"], highlightthickness=0)
+    insignia.create_oval(1, 1, tam - 1, tam - 1, fill=c["acento"], outline="")
+    insignia.create_text(tam / 2, tam / 2, text=es.ICONO["correo"], font=t.icono(16), fill=c["fondo"])
+    insignia.pack(anchor="w")
+    es.titulo(marco, t, "Conecta tu Gmail", 20).pack(anchor="w", pady=(14, 2))
+    es.etiqueta(marco, t, "Para copiar solos los códigos de verificación que te lleguen por correo.",
+                10, "secundario", wraplength=es.escalar(root, 380), justify="left").pack(anchor="w")
+
+    es.etiqueta(marco, t, "Correo", 9, "secundario").pack(anchor="w", pady=(18, 3))
+    e_email = ttk.Entry(marco, font=t.fuente(10))
     e_email.insert(0, cfg.get("email", ""))
-    e_email.grid(row=2, column=0, pady=(0, 8))
-    tk.Label(frm, text="Contraseña de aplicación (16 letras):").grid(row=3, column=0, sticky="w")
-    e_pass = tk.Entry(frm, width=40, show="•")
-    e_pass.grid(row=4, column=0, pady=(0, 6))
-    tk.Label(
-        frm, fg="#555", justify="left",
-        text=("Créala en myaccount.google.com/apppasswords\n"
-              "(necesitas la verificación en 2 pasos activada).\n"
-              "Se guarda cifrada en el Administrador de credenciales de Windows."),
-    ).grid(row=5, column=0, sticky="w")
-    estado = tk.Label(frm, fg="#b00020", wraplength=300, justify="left")
-    estado.grid(row=6, column=0, sticky="w", pady=(6, 0))
+    e_email.pack(fill="x")
+    es.etiqueta(marco, t, "Contraseña de aplicación (16 letras)", 9, "secundario").pack(anchor="w", pady=(12, 3))
+    e_pass = ttk.Entry(marco, font=t.fuente(10), show="•")
+    e_pass.pack(fill="x")
+
+    enlace = tk.Label(marco, text="Crear una contraseña de aplicación ↗",
+                      font=t.fuente(9), bg=c["fondo"], fg=c["acento"], cursor="hand2")
+    enlace.pack(anchor="w", pady=(8, 0))
+    enlace.bind("<Button-1>", lambda e: webbrowser.open("https://myaccount.google.com/apppasswords"))
+    es.etiqueta(marco, t, "Necesitas la verificación en 2 pasos activada. La contraseña se guarda cifrada "
+                "en el Administrador de credenciales de Windows.", 9, "tenue",
+                wraplength=es.escalar(root, 380), justify="left").pack(anchor="w", pady=(10, 0))
+
+    botones = tk.Frame(marco, bg=c["fondo"])
+    botones.pack(side="bottom", fill="x")
+    aviso = es.BarraAviso(marco, t)
+    aviso.empaquetar_al_mostrar(fill="x", pady=(12, 0))
 
     def guardar(_evento=None):
         usuario = e_email.get().strip()
         password = re.sub(r"\s", "", e_pass.get())
         if not usuario or not password:
-            estado.config(text="Rellena los dos campos.")
+            aviso.mostrar("Rellena los dos campos.", "error")
             return
-        estado.config(text="Comprobando…", fg="#555")
+        aviso.mostrar("Comprobando…", "info")
         root.update()
         try:
             probar_login(cfg, usuario, password)
         except imaplib.IMAP4.error:
-            estado.config(fg="#b00020", text="Correo o contraseña de aplicación incorrectos.")
+            aviso.mostrar("Correo o contraseña de aplicación incorrectos.", "error")
             return
         except Exception as exc:
-            estado.config(fg="#b00020", text=f"No se pudo conectar: {exc}")
+            aviso.mostrar(f"No se pudo conectar: {exc}", "error")
             return
         resultado.update(email=usuario, password=password)
         root.destroy()
 
-    botones = tk.Frame(frm)
-    botones.grid(row=7, column=0, sticky="e", pady=(10, 0))
-    tk.Button(botones, text="Cancelar", width=10, command=root.destroy).pack(side="right", padx=(6, 0))
-    tk.Button(botones, text="Guardar", width=10, command=guardar).pack(side="right")
+    ttk.Button(botones, text="Cancelar", command=root.destroy).pack(side="right")
+    ttk.Button(botones, text="Conectar", style="Accent.TButton", command=guardar).pack(side="right", padx=(0, 8))
     root.bind("<Return>", guardar)
+    root.bind("<Escape>", lambda e: root.destroy())
+    es.al_frente(root)
     e_pass.focus_set() if cfg.get("email") else e_email.focus_set()
     root.mainloop()
     return resultado or None
