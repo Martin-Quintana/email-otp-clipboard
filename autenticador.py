@@ -270,6 +270,44 @@ def leer_imagen(ruta):
     return imagen
 
 
+def abrir_camara(max_indices=4):
+    """Abre la primera cámara que dé imagen, probando varios métodos de Windows
+    (Media Foundation y DirectShow) y varios números de cámara. Devuelve el
+    VideoCapture abierto o None."""
+    import cv2
+
+    for backend in (cv2.CAP_MSMF, cv2.CAP_DSHOW, cv2.CAP_ANY):
+        for indice in range(max_indices):
+            try:
+                camara = cv2.VideoCapture(indice, backend)
+            except cv2.error:
+                continue
+            if camara.isOpened():
+                for _ in range(15):  # algunas cámaras tardan en dar el primer fotograma
+                    ok, _fotograma = camara.read()
+                    if ok:
+                        log.info("Cámara abierta (método %s, número %d)", camara.getBackendName(), indice)
+                        return camara
+                    time.sleep(0.1)
+            camara.release()
+    return None
+
+
+def hay_camara_en_windows():
+    """¿Ve Windows alguna cámara conectada? (para dar un mensaje de error útil)"""
+    import subprocess
+
+    try:
+        salida = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             "(Get-PnpDevice -Class Camera,Image -PresentOnly -ErrorAction SilentlyContinue | "
+             "Measure-Object).Count"],
+            capture_output=True, text=True, timeout=15, creationflags=0x08000000).stdout.strip()
+        return int(salida or 0) > 0
+    except Exception:
+        return None
+
+
 # --------------------------------------------------------------------------
 # Almacén cifrado con DPAPI
 # --------------------------------------------------------------------------
@@ -758,13 +796,23 @@ class Interfaz2FA(threading.Thread):
         import cv2
         from PIL import Image, ImageTk
 
-        camara = cv2.VideoCapture(0, cv2.CAP_DSHOW)
-        if not camara.isOpened():
-            camara.release()
+        estado.configure(foreground="#555", text="Buscando la cámara…")
+        w.update()
+        camara = abrir_camara()
+        if camara is None:
+            if hay_camara_en_windows() is False:
+                motivo = ("Windows no detecta ninguna cámara conectada. Comprueba que está enchufada "
+                          "y prueba con otro puerto USB (mejor uno de la parte de atrás del PC).")
+            else:
+                motivo = ("Windows tiene una cámara, pero no se ha podido abrir. Cierra las apps que "
+                          "puedan estar usándola (Discord, Teams, Zoom, OBS, la app Cámara…) y revisa "
+                          "Configuración → Privacidad y seguridad → Cámara → «Permitir que las "
+                          "aplicaciones de escritorio accedan a la cámara».")
+            log.warning("No se pudo abrir ninguna cámara")
             estado.configure(foreground="#c62828", text=(
-                "No se ha encontrado ninguna cámara. Usa «Abrir una imagen» con una captura "
-                "del QR o «Leer un QR que se ve en la pantalla»."))
+                motivo + "\n\nMientras tanto puedes usar «Abrir una imagen o captura del QR»."))
             return
+        estado.configure(text="")
         v = self.tk.Toplevel(w)
         v.title("Enseña el QR a la cámara")
         v.attributes("-topmost", True)
